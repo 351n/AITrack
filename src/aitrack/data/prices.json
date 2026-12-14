@@ -1,0 +1,306 @@
+{
+ "catalog_version": "2026-12-14",
+ "note": "Standard API list prices in USD per million tokens. Verify against the provider before relying on them.",
+ "prices": [
+  {
+   "model": "claude-fable-5",
+   "since": "2026-12-13T14:26:25.793526+00:00",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "rates": [
+    "10",
+    "1",
+    "50"
+   ],
+   "writes": [
+    "12.50",
+    "20"
+   ]
+  },
+  {
+   "model": "claude-fable-5-1",
+   "since": "2026-12-13T14:26:25.638532+00:00",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "rates": [
+    "10",
+    "0.25",
+    "50"
+   ],
+   "writes": [
+    "12.50",
+    "20"
+   ]
+  },
+  {
+   "model": "claude-fable-5-2",
+   "since": "2026-12-13T14:26:25.498374+00:00",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "rates": [
+    "8",
+    "0.20",
+    "40"
+   ],
+   "writes": [
+    "10",
+    "16"
+   ]
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "since": "2026-12-13T14:26:25.345935+00:00",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "rates": [
+    "0.10",
+    "0.01",
+    "0.50"
+   ],
+   "above": 100000,
+   "long": [
+    "0.50",
+    "0.05",
+    "2.50"
+   ],
+   "writes": [
+    "0.125",
+    "0.20"
+   ],
+   "long_writes": [
+    "0.625",
+    "1"
+   ]
+  },
+  {
+   "model": "claude-opus-5-5",
+   "since": "2026-09-22T00:00:00.000000+00:00",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "rates": [
+    "4",
+    "0.20",
+    "20"
+   ],
+   "writes": [
+    "5",
+    "8"
+   ]
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "since": "2026-09-28T00:00:00.000000+00:00",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "rates": [
+    "2",
+    "0.10",
+    "10"
+   ],
+   "writes": [
+    "2.50",
+    "4"
+   ]
+  },
+  {
+   "model": "glm-5.3",
+   "since": "2026-11-26T17:59:45.193000+00:00",
+   "source": "https://docs.z.ai/guides/overview/pricing",
+   "rates": [
+    "1.40",
+    "0.26",
+    "4.40"
+   ]
+  },
+  {
+   "model": "glm-5.3-flash",
+   "since": "2026-11-26T17:35:57.767000+00:00",
+   "source": "https://docs.z.ai/guides/overview/pricing",
+   "rates": [
+    "0.15",
+    "0.03",
+    "0.50"
+   ]
+  },
+  {
+   "model": "glm-5.4",
+   "since": "2026-12-11T12:22:42.898000+00:00",
+   "source": "https://docs.z.ai/guides/overview/pricing",
+   "rates": [
+    "1.40",
+    "0.26",
+    "4.40"
+   ]
+  },
+  {
+   "model": "gpt-6-astra",
+   "since": "0001-01-01T00:00:00.000000+00:00",
+   "source": "list price recorded before the catalog (pre-2026-12)",
+   "rates": [
+    "10.00",
+    "1.00",
+    "50.00"
+   ]
+  },
+  {
+   "model": "gpt-6-luna",
+   "since": "0001-01-01T00:00:00.000000+00:00",
+   "source": "list price recorded before the catalog (pre-2026-12)",
+   "rates": [
+    "0.10",
+    "0.01",
+    "0.50"
+   ]
+  },
+  {
+   "model": "gpt-6-sol",
+   "since": "0001-01-01T00:00:00.000000+00:00",
+   "source": "list price recorded before the catalog (pre-2026-12)",
+   "rates": [
+    "2.00",
+    "0.20",
+    "10.00"
+   ]
+  },
+  {
+   "model": "gpt-6.1-sol",
+   "since": "0001-01-01T00:00:00.000000+00:00",
+   "source": "list price recorded before the catalog (pre-2026-12)",
+   "rates": [
+    "2.00",
+    "0.10",
+    "10.00"
+   ]
+  },
+  {
+   "model": "gpt-6.1-terra",
+   "since": "0001-01-01T00:00:00.000000+00:00",
+   "source": "list price recorded before the catalog (pre-2026-12)",
+   "rates": [
+    "1.00",
+    "0.05",
+    "5.00"
+   ]
+  },
+  {
+   "model": "gpt-6.1-terra",
+   "since": "2026-12-13T14:26:25.931934+00:00",
+   "source": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+   "rates": [
+    "1",
+    "0.05",
+    "5"
+   ],
+   "above": 272000,
+   "long": [
+    "2",
+    "0.10",
+    "7.50"
+   ],
+   "writes": [
+    "1.25",
+    "2.50"
+   ],
+   "long_writes": [
+    "2.50",
+    "5"
+   ]
+  },
+  {
+   "model": "gpt-6.2-sol",
+   "since": "2026-11-18T12:20:56.749852+00:00",
+   "source": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+   "rates": [
+    "2",
+    "0.10",
+    "10"
+   ],
+   "above": 272000,
+   "long": [
+    "4",
+    "0.20",
+    "15"
+   ]
+  },
+  {
+   "model": "gpt-6.2-sol",
+   "since": "2026-12-13T09:41:39.855213+00:00",
+   "source": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+   "rates": [
+    "2",
+    "0.10",
+    "10"
+   ],
+   "above": 272000,
+   "long": [
+    "4",
+    "0.20",
+    "15"
+   ]
+  },
+  {
+   "model": "gpt-6.3-astra",
+   "since": "2026-12-12T17:07:59.211173+00:00",
+   "source": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+   "rates": [
+    "8",
+    "0.40",
+    "40"
+   ],
+   "above": 272000,
+   "long": [
+    "16",
+    "0.80",
+    "60"
+   ]
+  },
+  {
+   "model": "gpt-6.3-astra",
+   "since": "2026-12-13T09:41:39.855213+00:00",
+   "source": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+   "rates": [
+    "8",
+    "0.40",
+    "40"
+   ],
+   "above": 272000,
+   "long": [
+    "16",
+    "0.80",
+    "60"
+   ]
+  },
+  {
+   "model": "kimi-k3.1-pro",
+   "since": "2026-11-26T17:42:27.464000+00:00",
+   "source": "https://opencode.ai/docs/console/models/",
+   "rates": [
+    "2",
+    "0.20",
+    "10"
+   ],
+   "writes": [
+    "2",
+    "2"
+   ]
+  },
+  {
+   "model": "opencode-go/gpt-6-luna",
+   "since": "2026-12-13T14:39:01.886000+00:00",
+   "source": "https://opencode.ai/docs/console/models/",
+   "rates": [
+    "0.10",
+    "0.01",
+    "0.50"
+   ],
+   "above": 272000,
+   "long": [
+    "0.20",
+    "0.02",
+    "0.75"
+   ],
+   "writes": [
+    "0.125",
+    "0.125"
+   ],
+   "long_writes": [
+    "0.25",
+    "0.25"
+   ]
+  }
+ ]
+}
