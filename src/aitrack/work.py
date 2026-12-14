@@ -4,7 +4,8 @@ import re
 from collections import defaultdict
 from datetime import date,datetime,timedelta,timezone
 from pathlib import Path
-from . import allocations as alloc, brain, config
+from . import allocations as alloc, brain, config, labels
+from .i18n import tr
 
 
 def parser(sub):
@@ -159,7 +160,7 @@ def bound(day):
 def release(projects,day):
     # Release phases come from config.toml [releases]: project -> [[from local date, name], ...].
     phases=config.load()["releases"]
-    return next((name for p in projects for start,name in reversed(phases.get(p,[])) if start<=day),"bez-milestone")
+    return next((name for p in projects for start,name in reversed(phases.get(p,[])) if start<=day),labels.no_milestone())
 
 
 def breakdown(db,args,detail=False,include_history=True):
@@ -214,12 +215,12 @@ def breakdown(db,args,detail=False,include_history=True):
             while chain[-1] in tree and tree[chain[-1]] not in chain:
                 chain.append(tree[chain[-1]])
             rules=[tags.get(k,(None,None)) for k in [scope(sid,tid),json.dumps([sid,tid,label]),*chain,scope(sid)]]
-            epic=chain[-1] if chain[-1] in roots else "bez-epiku"
-            default=label[9:] if label.startswith("category:") and label!=alloc.DEFAULT else "nieokreślone"
+            epic=chain[-1] if chain[-1] in roots else labels.no_epic()
+            default=label[9:] if label.startswith("category:") and label!=alloc.DEFAULT else labels.unclassified()
             guessed_project,guessed_work=history.get((sid,tid,label),(None,None))
             if source=="manual" and not alloc.TASK.fullmatch(label):
                 guessed_project=guessed_work=None
-            pr=next((projects[k] for k in chain if projects.get(k)),[guessed_project or oc_projects.get((sid,tid)) or "Bez projektu"])
+            pr=next((projects[k] for k in chain if projects.get(k)),[guessed_project or oc_projects.get((sid,tid)) or labels.no_project()])
             if (sid,tid,label) in overrides:
                 pr=[overrides[sid,tid,label]]
             ms=next((m for m,w in rules if m),release(pr,day))
@@ -228,8 +229,8 @@ def breakdown(db,args,detail=False,include_history=True):
             mix=next((w for m,w in rules if w),None)
             if not mix and guessed_work:
                 mix=guessed_work
-                if not source.startswith("historia"):
-                    source+=" / historia kategorii"
+                if not source.startswith("history"):
+                    source+=" / category history"
             mix=mix or {default:1}
             for work,counts in zip(mix,split(part,list(mix.values()))):
                 extra=()
@@ -247,7 +248,7 @@ def breakdown(db,args,detail=False,include_history=True):
     result=[]
     for (ms,epic,provider,model,eff,work,label,src,extra),counts in sorted(groups.items()):
         result.append(dict(epic=epic,epic_name=names.get(epic,epic),milestone=ms,milestone_name=names.get(ms,ms),provider=provider,model=model,
-            effort=eff,work=work,task=label,task_name=names.get(label,label),source=src,
+            effort=eff,work=work,task=label,task_name=labels.no_card() if label==alloc.DEFAULT else names.get(label,label),source=src,
             fresh=counts[0],cache_read=counts[1],cache_write=counts[2],output=counts[3],
             total=sum(counts[:4]),incomplete=bool(counts[4]&1)))
         if detail:
@@ -269,20 +270,20 @@ def run(db,args):
     if args.json:
         print(json.dumps(rows,ensure_ascii=False,indent=2))
         return
-    print("Podział szacunkowy | daty lokalne włącznie | cache wliczony raz")
+    print(tr("Estimated split | local dates inclusive | cache counted once"))
     if not rows:
-        print("Brak pasujących danych")
+        print(tr("No matching data"))
         return
     for keys in [("milestone_name","milestone"),("epic_name","epic"),("provider","model","effort"),("work",),
                  ("provider","model","work"),()]:
-        print(" / ".join(keys) or "Łącznie")
+        print(" / ".join(keys) or tr("Total"))
         totals=defaultdict(lambda:[0]*5)
         for row in rows:
-            key=" / ".join(dict.fromkeys(row[k] for k in keys)) or "Suma"
+            key=" / ".join(dict.fromkeys(row[k] for k in keys)) or tr("Sum")
             for i,k in enumerate(("fresh","cache_read","cache_write","output","total")):
                 totals[key][i]+=row[k]
         for key,(f,r,w,o,t) in sorted(totals.items(),key=lambda x:-x[1][-1]):
-            print(f"  {key} | {t:,} | nowe {f:,} odczyt {r:,} zapis {w:,} wyjście {o:,}")
+            print(tr("  {key} | {total} | new {fresh} read {read} write {write} output {out}", key=key, total=f"{t:,}", fresh=f"{f:,}", read=f"{r:,}", write=f"{w:,}", out=f"{o:,}"))
     if any(row["incomplete"] for row in rows):
-        print("Uwaga, część wywołań ma niepełne liczniki. Suma obejmuje znane tokeny.")
+        print(tr("Note: some calls have incomplete counters. The sum covers known tokens."))
 

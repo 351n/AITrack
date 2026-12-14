@@ -7,6 +7,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 from . import allocations as alloc, paths
+from .i18n import tr
 
 
 def setup(db):
@@ -128,5 +129,5 @@ def sync(db, event=None, full=False):
         skipped+=s
         seen+=1
     if event is None:
-        print(f"Claude Code | pliki {seen} | dodano {added} | pominięte niepełne wpisy {skipped}")
+        print(tr("Claude Code | files {seen} | added {added} | skipped incomplete entries {skipped}", seen=seen, added=added, skipped=skipped))
 

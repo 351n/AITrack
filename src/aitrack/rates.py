@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import sqlite3
 from . import paths
+from .i18n import tr
 
 LEVELS = {"none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra", "persistent", "auto"}
 
@@ -55,10 +56,11 @@ def rate(value):
 
 
 def money(amount):
+    from .i18n import lang, number
     value=Decimal(amount)
     if 0 < value < Decimal("0.01"):
-        return "<0,01 USD"
-    return f"{value:,.2f}".replace(","," ").replace(".",",")+" USD"
+        return ("<0,01" if lang() == "pl" else "<0.01") + " USD"
+    return number(value, 2)+" USD"
 
 
 def migrate(conn):
@@ -200,9 +202,9 @@ def run(conn, args):
         return
     if args.action == "update":
         added, skipped = sync_catalog(conn)
-        print(f"Dodano wersje cen: {len(added)}" + (f" ({', '.join(sorted(set(added)))})" if added else ""))
+        print(tr("Price versions added: {n}", n=len(added)) + (f" ({', '.join(sorted(set(added)))})" if added else ""))
         if skipped:
-            print("Pominięto, bo zmieniłyby wycenę istniejących danych:", ", ".join(sorted(set(skipped))))
+            print(tr("Skipped because they would reprice existing data:"), ", ".join(sorted(set(skipped))))
         return
     if args.action == "missing":
         rows = conn.execute("""SELECT model,MIN(at),MAX(at),COUNT(*) FROM requests r

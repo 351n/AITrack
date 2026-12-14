@@ -2,14 +2,28 @@ from unittest import TestCase
 from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import os
 import sqlite3
+from unittest.mock import patch
 from aitrack import opencode as oc
-from aitrack import rates as rates
+from aitrack import i18n, rates as rates
 
 class Extra(TestCase):
+    def _lang(self, code):
+        patcher = patch.dict(os.environ, {"AITRACK_LANG": code})
+        patcher.start(); self.addCleanup(patcher.stop)
+        i18n.reset(); self.addCleanup(i18n.reset)
+
     def test_money(self):
+        self._lang("en")
+        self.assertEqual(rates.money("5.8135"),"5.81 USD")
+        self.assertEqual(rates.money("5813.50"),"5,813.50 USD")
+        self.assertEqual(rates.money("0.001"),"<0.01 USD")
+
+    def test_money_polish(self):
+        self._lang("pl")
         self.assertEqual(rates.money("5.8135"),"5,81 USD")
-        self.assertEqual(rates.money("5813.50"),"5 813,50 USD")
+        self.assertEqual(rates.money("5813.50"),"5 813,50 USD")
         self.assertEqual(rates.money("0.001"),"<0,01 USD")
 
     def test_haiku(self):

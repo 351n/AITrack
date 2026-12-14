@@ -12,6 +12,7 @@ import sqlite3
 
 from . import allocations as alloc, config, paths, rates
 from .db import connect, utc_now
+from .i18n import tr, trn
 
 USAGE_KEYS = {
     "input": ("input_tokens", "inputTokens", "prompt_tokens", "promptTokens"),
@@ -78,9 +79,9 @@ def sum_rows(rows: list[tuple], book) -> tuple[list[dict], int, int]:
             rec["known"] += amount
     results = []
     for (model, level, source), rec in sorted(grouped.items()):
-        rec["model"] = f"{model} [{level}" + (" / ustawienie wątku" if source == "thread" else "") + "]"
+        rec["model"] = f"{model} [{level}" + (tr(" / thread setting") if source == "thread" else "") + "]"
         rec["price"] = rec["known"] if rec["attempts"] > rec["unpriced"] else None
-        rec["pricing_issue"] = (f"Bez wyceny {rec['unpriced']}/{rec['attempts']}: " +
+        rec["pricing_issue"] = (tr("Unpriced {n}/{total}: ", n=rec['unpriced'], total=rec['attempts']) +
                                 ", ".join(sorted(rec["issues"]))) if rec["issues"] else None
         results.append(rec)
     return results, len(rows), sum(r["missing"] for r in results)
@@ -89,22 +90,22 @@ def sum_rows(rows: list[tuple], book) -> tuple[list[dict], int, int]:
 def render(rows: list[tuple], heading: str, book) -> str:
     recs, attempts, missing = sum_rows(rows, book)
     if not recs:
-        return f"{heading}\nBrak danych z PostModelRequest. Sprawdź Settings > Hooks w Codex albo uruchom: aitrack doctor."
+        return heading + "\n" + tr("No PostModelRequest data. Check Settings > Hooks in Codex or run: aitrack doctor.")
     total_in = sum(x["input"] for x in recs)
     total_cache = sum(x["cached"] for x in recs)
     total_out = sum(x["output"] for x in recs)
     total_reasoning = sum(x["reasoning"] for x in recs)
     money = sum((Decimal(x["price"]) for x in recs if x["price"] is not None), Decimal(0))
     priced_all = all(not x["unpriced"] for x in recs)
-    suffix = " [tylko znane wartości; część liczników niedostępna]" if missing else ""
+    suffix = tr(" [known values only; some counters unavailable]") if missing else ""
     lines = [heading + suffix,
-             f"Input: {total_in:,} (w tym cache: {total_cache:,})",
-             f"Output: {total_out:,}" + (f" (w tym reasoning: {total_reasoning:,})" if total_reasoning else ""),
-             f"Łącznie I+O: {total_in+total_out:,} tokenów",
-             f"Wywołania modelu: {attempts} (braki danych: {missing})",
-             "Modele:"]
+             tr("Input: {n} (of which cache: {cache})", n=f"{total_in:,}", cache=f"{total_cache:,}"),
+             tr("Output: {n}", n=f"{total_out:,}") + (tr(" (of which reasoning: {n})", n=f"{total_reasoning:,}") if total_reasoning else ""),
+             tr("Total I+O: {n} tokens", n=f"{total_in+total_out:,}"),
+             tr("Model calls: {n} (missing data: {missing})", n=attempts, missing=missing),
+             tr("Models:")]
     for r in recs:
-        price_str = rates.money(r["price"]) if r["price"] is not None else "koszt nieznany"
+        price_str = rates.money(r["price"]) if r["price"] is not None else tr("cost unknown")
         i = "?" if "input" in r["missing_fields"] else f"{r['input']:,}"
         c = "?" if "cached" in r["missing_fields"] else f"{r['cached']:,}"
         o = "?" if "output" in r["missing_fields"] else f"{r['output']:,}"
@@ -112,12 +113,12 @@ def render(rows: list[tuple], heading: str, book) -> str:
         if r["pricing_issue"]:
             lines.append(f"    ⚠ {r['pricing_issue']}")
     if priced_all:
-        lines.append(f"Ekwiwalent API Standard: {rates.money(money)}")
+        lines.append(tr("API Standard equivalent: {amount}", amount=rates.money(money)))
     elif any(r["price"] is not None for r in recs):
-        lines.append(f"Znany częściowy ekwiwalent API: {rates.money(money)} (niepełna wycena)")
+        lines.append(tr("Known partial API equivalent: {amount} (incomplete pricing)", amount=rates.money(money)))
     else:
-        lines.append("Brak wyceny API dla tego okresu.")
-    lines.append("Szacunek API Standard bez narzędzi i VAT. Opłaty abonamentowe Codex są rozliczane osobno.")
+        lines.append(tr("No API pricing for this period."))
+    lines.append(tr("API Standard estimate without tools and VAT. Codex subscription fees are billed separately."))
     return "\n".join(lines)
 
 
@@ -135,7 +136,7 @@ def handle_stop(payload: dict) -> dict:
     with closing(connect()) as conn, conn:
         # The write is synchronous, so PostModelRequest data should already be stored.
         rows = rows_for_turn(conn, session, turn)
-        text = render(rows, "Zużycie tokenów — ostatnie zadanie", rates.Book(conn))
+        text = render(rows, tr("Token usage — last task"), rates.Book(conn))
         conn.execute("INSERT OR REPLACE INTO reports(session_id,turn_id,at,report) VALUES(?,?,?,?)",
                      (session, turn, utc_now(), text))
     (paths.data_dir() / "last-report.txt").write_text(text + "\n", encoding="utf-8")
@@ -144,9 +145,9 @@ def handle_stop(payload: dict) -> dict:
     if not any(x[2] is not None for x in rows):
         return {}
     # A continuation costs additional tokens. It may appear as a separate assistant message.
-    reason = ("To zakończone zadanie ma lokalny raport zużycia tokenów. "
-              "Wyświetl użytkownikowi TYLKO poniższy blok jako krótkie uzupełnienie poprzedniej odpowiedzi; "
-              "nie wykonuj żadnych narzędzi ani zmian w plikach.\n\n" + text)
+    reason = ("This finished task has a local token usage report. "
+              "Show the user ONLY the block below as a short addendum to the previous answer; "
+              "do not run any tools or change any files.\n\n" + text)
     return {"decision": "block", "reason": reason}
 
 
@@ -174,16 +175,16 @@ def run_report(args: argparse.Namespace) -> None:
     with closing(connect()) as conn, conn:
         if args.last:
             r = conn.execute("SELECT report FROM reports ORDER BY at DESC LIMIT 1").fetchone()
-            print(r[0] if r else "Brak zakończonych zadań w bazie.")
+            print(r[0] if r else tr("No finished tasks in the database."))
             return
         if args.session:
             rows = conn.execute("""SELECT model,status,input_tokens,cached_input_tokens,
                 output_tokens,cache_write_input_tokens,reasoning_output_tokens,at,effort,effort_source,cache_1h,rowid FROM requests
                 WHERE session_id=?""", (args.session,)).fetchall()
-            print(render(rows, f"Zużycie sesji {args.session}", rates.Book(conn)))
+            print(render(rows, tr("Session usage {session}", session=args.session), rates.Book(conn)))
             return
         since = (datetime.now(timezone.utc)-timedelta(days=args.days)).isoformat()
         rows = conn.execute("""SELECT model,status,input_tokens,cached_input_tokens,
             output_tokens,cache_write_input_tokens,reasoning_output_tokens,at,effort,effort_source,cache_1h,rowid FROM requests
             WHERE at>=?""", (since,)).fetchall()
-        print(render(rows, f"Zużycie z ostatnich {args.days} dni", rates.Book(conn)))
+        print(render(rows, trn("Usage in the last day", "Usage in the last {n} days", args.days), rates.Book(conn)))

@@ -10,6 +10,7 @@ from contextlib import closing
 from pathlib import Path
 
 from . import __version__, config, paths
+from .i18n import tr
 
 
 def _ask(question: str, default: bool = True, assume_yes: bool = False) -> bool:
@@ -17,7 +18,7 @@ def _ask(question: str, default: bool = True, assume_yes: bool = False) -> bool:
         return True
     if not sys.stdin.isatty():
         return default
-    answer = input(f"{question} [{'T/n' if default else 't/N'}] ").strip().lower()
+    answer = input(f"{question} {tr('[Y/n]') if default else tr('[y/N]')} ").strip().lower()
     return default if not answer else answer in ("t", "tak", "y", "yes")
 
 
@@ -36,44 +37,44 @@ def cmd_setup(args) -> int:
         text = paths.config_file().read_text(encoding="utf-8")
         text = text.replace('vault = ""', "vault = " + json.dumps(str(Path(args.vault).expanduser())), 1)
         paths.config_file().write_text(text, encoding="utf-8")
-    print(f"Dane i konfiguracja: {paths.data_dir()}" + (" (utworzono config.toml)" if created else ""))
+    print(tr("Data and configuration: {path}", path=paths.data_dir()) + (tr(" (config.toml created)") if created else ""))
     with closing(db.connect()) as conn:
-        print(f"Baza gotowa, schemat {db.version(conn)}.")
+        print(tr("Database ready, schema {version}.", version=db.version(conn)))
     found = install.detect()
     chosen = [t for t in (args.only.split(",") if args.only else install.TOOLS) if t in install.TOOLS]
     for tool in chosen:
         if not found[tool]:
-            print(f"- {tool}: nie znaleziono, pomijam")
+            print(tr("- {tool}: not found, skipping", tool=tool))
             continue
-        if not _ask(f"Podłączyć {tool}?", True, args.yes):
+        if not _ask(tr("Connect {tool}?", tool=tool), True, args.yes):
             continue
         for note in install.install(tool, args.dry_run):
             print(f"  {note}")
     if not args.dry_run and not args.no_import:
         with closing(db.connect()) as conn:
-            if found["claude"] and "claude" in chosen and _ask("Wczytać dotychczasową historię Claude Code?", True, args.yes):
+            if found["claude"] and "claude" in chosen and _ask(tr("Import existing Claude Code history?"), True, args.yes):
                 added, skipped = claude.sync(conn, full=True) or (0, 0)
-            if found["opencode"] and "opencode" in chosen and _ask("Wczytać dotychczasową historię OpenCode?", True, args.yes):
+            if found["opencode"] and "opencode" in chosen and _ask(tr("Import existing OpenCode history?"), True, args.yes):
                 added, skipped = opencode.sync(conn)
-                print(f"  OpenCode: dodano {added}, pominięto niekompletnych {skipped}")
-    print("\nGotowe. Sprawdź stan: aitrack doctor. Raport: aitrack dashboard --open. Edytor: aitrack edit.")
+                print(tr("  OpenCode: added {added}, skipped incomplete {skipped}", added=added, skipped=skipped))
+    print(tr("\nDone. Check the state with: aitrack doctor. Report: aitrack dashboard --open. Editor: aitrack edit."))
     return 0
 
 
 def cmd_uninstall(args) -> int:
     from . import install
     for tool in install.TOOLS:
-        if _ask(f"Usunąć hooki {tool}?", True, args.yes):
+        if _ask(tr("Remove {tool} hooks?", tool=tool), True, args.yes):
             for note in install.uninstall(tool, args.dry_run):
                 print(f"  {note}")
-    print(f"Dane zostają w {paths.data_dir()}. Usuń ten katalog ręcznie, jeśli nie są potrzebne.")
+    print(tr("Your data stays in {path}. Delete that folder manually if you do not need it.", path=paths.data_dir()))
     return 0
 
 
 def cmd_demo(args) -> int:
     from . import demo
     page = demo.build()
-    print("Przykładowy raport:", page)
+    print(tr("Sample report:"), page)
     if args.open:
         webbrowser.open(Path(page).as_uri())
     return 0
@@ -81,7 +82,7 @@ def cmd_demo(args) -> int:
 
 def cmd_export(args) -> int:
     from . import transfer
-    print("Zapisano:", transfer.export(Path(args.path)))
+    print(tr("Saved:"), transfer.export(Path(args.path)))
     return 0
 
 
@@ -93,30 +94,30 @@ def cmd_import(args) -> int:
 
 
 def build_parser():
-    parser = argparse.ArgumentParser(prog="aitrack", description="Lokalny licznik zużycia tokenów i ekwiwalentu API")
+    parser = argparse.ArgumentParser(prog="aitrack", description=tr("Local token usage and API-equivalent cost tracker"))
     parser.add_argument("--version", action="version", version=f"aitrack {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
-    p = sub.add_parser("setup", help="Kreator: konfiguracja, hooki, import historii")
-    p.add_argument("--yes", action="store_true", help="Bez pytań")
-    p.add_argument("--dry-run", action="store_true", help="Pokaż zmiany bez zapisu")
-    p.add_argument("--only", help="Lista narzędzi, np. codex,claude")
-    p.add_argument("--vault", help="Folder z kartami zadań (np. vault Obsidiana)")
-    p.add_argument("--no-import", action="store_true", help="Nie wczytuj historii")
-    p = sub.add_parser("uninstall", help="Zdejmij hooki (dane zostają)")
+    p = sub.add_parser("setup", help=tr("Wizard: configuration, hooks, history import"))
+    p.add_argument("--yes", action="store_true", help=tr("No questions"))
+    p.add_argument("--dry-run", action="store_true", help=tr("Show changes without writing"))
+    p.add_argument("--only", help=tr("Tools to set up, e.g. codex,claude"))
+    p.add_argument("--vault", help=tr("Folder with task cards (e.g. an Obsidian vault)"))
+    p.add_argument("--no-import", action="store_true", help=tr("Do not import history"))
+    p = sub.add_parser("uninstall", help=tr("Remove hooks (data stays)"))
     p.add_argument("--yes", action="store_true")
     p.add_argument("--dry-run", action="store_true")
-    sub.add_parser("doctor", help="Sprawdź instalację")
-    sub.add_parser("edit", help="Raport z edytorem (lokalny serwer)").add_argument("--no-browser", action="store_true")
-    sub.add_parser("demo", help="Przykładowe dane i raport").add_argument("--open", action="store_true")
-    sub.add_parser("export", help="Kopia danych do pliku zip").add_argument("path")
-    p = sub.add_parser("import", help="Przywróć dane z pliku zip")
+    sub.add_parser("doctor", help=tr("Check the installation"))
+    sub.add_parser("edit", help=tr("Report with editor (local server)")).add_argument("--no-browser", action="store_true")
+    sub.add_parser("demo", help=tr("Sample data and report")).add_argument("--open", action="store_true")
+    sub.add_parser("export", help=tr("Back up data to a zip file")).add_argument("path")
+    p = sub.add_parser("import", help=tr("Restore data from a zip file"))
     p.add_argument("path")
     p.add_argument("--replace", action="store_true")
-    sub.add_parser("hook", help="Hook Codexa (JSON ze stdin)")
-    sub.add_parser("claude-hook", help="Hook Claude Code (JSON ze stdin)")
-    sub.add_parser("opencode-sync", help="Wczytaj nowe dane OpenCode")
-    sub.add_parser("claude-sync", help="Wczytaj dane Claude Code").add_argument("--full", action="store_true")
-    p = sub.add_parser("report", help="Krótki raport tekstowy")
+    sub.add_parser("hook", help=tr("Codex hook (JSON on stdin)"))
+    sub.add_parser("claude-hook", help=tr("Claude Code hook (JSON on stdin)"))
+    sub.add_parser("opencode-sync", help=tr("Import new OpenCode data"))
+    sub.add_parser("claude-sync", help=tr("Import Claude Code data")).add_argument("--full", action="store_true")
+    p = sub.add_parser("report", help=tr("Short text report"))
     p.add_argument("--last", action="store_true")
     p.add_argument("--days", type=int, default=7)
     p.add_argument("--session")
@@ -179,7 +180,7 @@ def main(argv=None) -> int:
                 conn.commit()
                 added, skipped = opencode.sync(conn)
                 if args.command == "opencode-sync":
-                    print(f"OpenCode | dodano {added} | bez kompletnych liczników {skipped}")
+                    print(tr("OpenCode | added {added} | without complete counters {skipped}", added=added, skipped=skipped))
                     return 0
         except (OSError, ValueError, sqlite3.Error) as err:
             if args.command == "opencode-sync":

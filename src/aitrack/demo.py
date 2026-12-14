@@ -8,16 +8,25 @@ from contextlib import closing
 from datetime import datetime, timedelta, timezone
 
 from . import allocations as alloc, dashboard, db, paths, work
+from .i18n import tr
 
 MODELS = {"codex": ["gpt-6.2-sol", "gpt-6.3-astra"], "claude": ["claude-sonnet-5-5", "claude-opus-5-5"],
           "opencode": ["glm-5.4", "kimi-k3.1-pro"]}
-PROJECTS = ["Aplikacja", "Strona", "Narzędzia"]
-WORK = [{"kod": 70, "testy": 30}, {"dokumentacja": 100}, {"kod": 50, "diagnostyka": 50}, {"planowanie": 100}, {"projektowanie": 60, "kod": 40}]
+
+
+def _projects():
+    return [tr("App"), tr("Website"), tr("Tooling")]
+
+
+def _work():
+    code, tests, docs, diag, plan, design = tr("code"), tr("tests"), tr("docs"), tr("diagnostics"), tr("planning"), tr("design")
+    return [{code: 70, tests: 30}, {docs: 100}, {code: 50, diag: 50}, {plan: 100}, {design: 60, code: 40}]
 
 
 def build(days: int = 45, seed: int = 7) -> str:
     """Fill <data dir>/demo with fake usage and return the path of its dashboard."""
     rnd = random.Random(seed)
+    projects, mixes = _projects(), _work()
     root = paths.data_dir() / "demo"
     root.mkdir(parents=True, exist_ok=True)
     (root / "usage.sqlite3").unlink(missing_ok=True)
@@ -32,8 +41,8 @@ def build(days: int = 45, seed: int = 7) -> str:
             for tool, models in MODELS.items():
                 for _ in range(rnd.randint(14, 22)):
                     sid = {"codex": "", "claude": "claude:", "opencode": "opencode:"}[tool] + str(uuid.uuid4())
-                    project = rnd.choice(PROJECTS)
-                    mix = rnd.choice(WORK)
+                    project = rnd.choice(projects)
+                    mix = rnd.choice(mixes)
                     start = now - timedelta(days=rnd.uniform(0, days), hours=rnd.uniform(0, 8))
                     for turn in range(rnd.randint(2, 6)):
                         tid = str(uuid.uuid4())

@@ -4,6 +4,8 @@ import json
 from types import SimpleNamespace
 from . import allocations as alloc, brain, claude as tracker_claude, config, opencode as tracker_opencode, paths
 from . import work
+from . import i18n, labels
+import re
 
 
 def cards():
@@ -33,6 +35,38 @@ def cards():
     return result
 
 
+_TEXT = re.compile(r'>([^<>]+)<|((?:title|placeholder|aria-label)=")([^"]*)"')
+
+
+def localise_html(markup: str, catalog: dict) -> str:
+    """Translate the static text and attributes of the template (the part before the script)."""
+    def one(text):
+        core = text.strip()
+        out = catalog.get(core)
+        return text.replace(core, out) if out and isinstance(out, str) else text
+    def sub(m):
+        if m.group(1) is not None:
+            return ">" + one(m.group(1)) + "<"
+        return m.group(2) + one(m.group(3)) + '"'
+    return _TEXT.sub(sub, markup)
+
+
+def render(template: str, replacements: dict) -> str:
+    head, sep, script = template.partition("<script>")
+    code = i18n.lang()
+    catalog = i18n.catalog(code)
+    if catalog:
+        head = localise_html(head, catalog)
+    script = sep + script
+    esc = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    out = head + script
+    out = out.replace("__LB__", esc(labels.all_labels())).replace("__LG__", code)
+    out = out.replace("__DICT__", esc({k: v for k, v in catalog.items() if isinstance(v, str)}))
+    for key, value in replacements.items():
+        out = out.replace(key, value)
+    return out
+
+
 def build(db, sync=True):
     db.commit()
     if sync and config.source_enabled('claude'):
@@ -48,7 +82,8 @@ def build(db, sync=True):
     data=json.dumps([rows,original],ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
     kw=json.dumps([[p,c] for c,p in config.load()["keywords"].items()],ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
     links=json.dumps(cards(),ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
-    html=template.replace("__CARDS__",links).replace("__DATE__",datetime.now().strftime("%d.%m.%Y · %H:%M")).replace("__KW__",kw).replace("__DATA__",data)
+    stamp=datetime.now().strftime("%d.%m.%Y · %H:%M" if i18n.lang()=="pl" else "%Y-%m-%d · %H:%M")
+    html=render(template,{"__CARDS__":links,"__DATE__":stamp,"__KW__":kw,"__DATA__":data})
     path=paths.data_dir()/"dashboard.html"
     tmp=path.with_suffix(".tmp")
     tmp.write_text(html,encoding="utf-8")

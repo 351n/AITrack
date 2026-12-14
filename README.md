@@ -1,103 +1,191 @@
 # AITrack
 
-Lokalny licznik zużycia tokenów i ekwiwalentu kosztu API dla **Codex**, **Claude Code** i **OpenCode**, z raportem w przeglądarce i edytorem do przypisywania pracy do projektów, kategorii i kart zadań.
+**English** · [Polski](README.pl.md)
 
-Wszystko dzieje się na Twoim komputerze. AITrack zapisuje wyłącznie liczniki tokenów, nazwy modeli, daty, identyfikatory sesji i katalog projektu. **Nie zapisuje treści rozmów ani kodu.** Raport jest zwykłym plikiem HTML, a edytor nasłuchuje tylko na `127.0.0.1` z jednorazowym tokenem. Kwoty to ekwiwalent cen katalogowych API, nie rachunek za abonament.
+A local counter of token usage and API-cost equivalent for **Codex**, **Claude Code** and **OpenCode**, with a browser report and an editor for assigning work to projects, categories and task cards.
 
-## Instalacja
+Everything happens on your computer. AITrack stores only token counters, model names, dates, session IDs and the project directory. **It does not store the content of conversations or code.** The report is a plain HTML file, and the editor listens only on `127.0.0.1` with a one-time token. Amounts are the equivalent of API list prices, not your subscription bill.
 
-Potrzebny jest Python 3.11 lub nowszy. Najwygodniej przez [uv](https://docs.astral.sh/uv/) lub pipx:
+## Installation
+
+You need Python 3.11 or newer. The easiest way is [uv](https://docs.astral.sh/uv/) or pipx:
 
 ```powershell
 uv tool install git+https://github.com/351n/AITracker
-# albo: pipx install git+https://github.com/351n/AITracker
+# or: pipx install git+https://github.com/351n/AITracker
 ```
 
-Z lokalnej kopii: `pip install .`
+From a local copy: `pip install .`
 
-## Pierwsze uruchomienie
+## First run
 
 ```powershell
-aitrack demo --open      # obejrzyj raport na przykładowych danych, bez podłączania czegokolwiek
-aitrack setup            # kreator
-aitrack doctor           # sprawdza, czy wszystko działa
+aitrack demo --open      # look at the report on sample data, nothing gets connected
+aitrack setup            # wizard
+aitrack doctor           # checks that everything works
 ```
 
-`aitrack setup` wykrywa zainstalowane narzędzia i dla każdego pyta o zgodę:
+`aitrack setup` detects the installed tools and asks for consent for each:
 
-| Narzędzie | Co się zmienia | Kopia |
+| Tool | What changes | Backup |
 |---|---|---|
-| Codex | wpisy w `~/.codex/hooks.json`, flaga `codex_hooks = true` w `config.toml` | tak |
-| Claude Code | hooki `Stop`, `SubagentStop`, `SessionEnd` w `~/.claude/settings.json` | tak |
-| OpenCode | wtyczka `~/.config/opencode/plugins/aitrack` | nie dotyczy |
+| Codex | entries in `~/.codex/hooks.json`, the `codex_hooks = true` flag in `config.toml` | yes |
+| Claude Code | `Stop`, `SubagentStop`, `SessionEnd` hooks in `~/.claude/settings.json` | yes |
+| OpenCode | the plugin `~/.config/opencode/plugins/aitrack` | not applicable |
 
-Każdy plik jest przed zmianą kopiowany jako `*.aitrack-backup-<data>`. Wpisy AITrack rozpoznaje się po `-m aitrack`, więc Twoje własne hooki zostają nietknięte. `--dry-run` pokazuje, co zostanie zmienione, a `--yes` pomija pytania.
+Every file is copied as `*.aitrack-backup-<date>` before it is changed. AITrack recognises its entries by `-m aitrack`, so your own hooks stay untouched. `--dry-run` shows what would change and `--yes` skips the questions.
 
-W Codexie po instalacji otwórz **Settings → Hooks** i zatwierdź nowe wpisy AITrack. Tego kroku nie da się zautomatyzować.
+In Codex, open **Settings → Hooks** after installing and approve the new AITrack entries. This step cannot be automated.
 
-Setup wczytuje też dotychczasową historię Claude Code i OpenCode z ich lokalnych plików (Codex rejestruje dane dopiero od instalacji hooków).
+Setup also imports your existing Claude Code and OpenCode history from their local files (Codex only records data from the moment the hooks are installed).
 
-## Codzienne użycie
+## Daily use
 
 ```powershell
-aitrack dashboard --open   # zbuduj i otwórz raport
-aitrack edit               # raport z edytorem: kolejka do przypisania, ceny API, karty
-aitrack report --days 7    # krótki raport tekstowy
-aitrack prices missing     # modele bez ceny
-aitrack prices update      # nowsze ceny katalogowe z pakietu
+aitrack dashboard --open   # build and open the report
+aitrack edit               # report with the editor: assignment queue, API prices, cards
+aitrack report --days 7    # short text report
+aitrack prices missing     # models without a price
+aitrack prices update      # newer list prices from the package
 ```
 
-W raporcie filtrujesz po projekcie, kategorii, narzędziu, modelu, czacie i zakresie dat, porównujesz okresy, przełączasz tokeny i USD i oglądasz zestawienia krzyżowe oraz efektywność cache. W edytorze zakładka **Kolejka** prowadzi przez niesklasyfikowane pozycje od tych o największym wpływie, z podpowiedzią podziału pracy.
+In the report you filter by project, category, tool, model, chat and date range, compare periods, switch between tokens and USD, and look at cross tables and cache efficiency. In the editor the **Queue** tab walks you through unclassified items, starting with the ones that matter most, with a suggested split of the work.
 
-## Konfiguracja
+## Commands
 
-`aitrack setup` tworzy `config.toml` w katalogu danych (Windows: `%LOCALAPPDATA%\aitrack`, macOS: `~/Library/Application Support/aitrack`, Linux: `~/.local/share/aitrack`; zmienisz go zmienną `AITRACK_HOME`).
+| Command | Purpose |
+|---|---|
+| `aitrack setup [--yes] [--dry-run] [--only codex,claude] [--vault DIR] [--no-import]` | wizard: configuration, hooks, history import |
+| `aitrack doctor` | installation state, the last record from each tool, models without prices |
+| `aitrack dashboard [--open]` | build the HTML report |
+| `aitrack edit [--no-browser]` | report with the editor on a local server |
+| `aitrack report [--last \| --days N \| --session ID]` | short text report |
+| `aitrack prices list \| missing \| update \| add` | price list |
+| `aitrack tag`, `aitrack assign`, `aitrack track` | assigning work (see below) |
+| `aitrack tasks`, `aitrack turns`, `aitrack breakdown` | text summaries by card, turn and milestone |
+| `aitrack claude-sync [--full]`, `aitrack opencode-sync` | manual data import |
+| `aitrack export FILE \| import FILE [--replace]` | backup and restore |
+| `aitrack demo [--open]` | sample report |
+| `aitrack uninstall [--dry-run]` | remove the hooks |
+
+The hooks call the hidden commands `hook` (Codex) and `claude-hook` (Claude Code). Every command has `--help`.
+
+## How it works
+
+**Where the numbers come from.** Each model call is one row in a local SQLite database: time, model, tokens (new input, cache read, cache write, output), effort, project directory and the session and turn identifiers. The data comes from three sources:
+
+| Tool | From | When |
+|---|---|---|
+| Codex | the `PostModelRequest` hook | live, only since the hooks were installed |
+| Claude Code | local logs `~/.claude/projects/*.jsonl` | after every turn and on `aitrack dashboard`, history included |
+| OpenCode | its `opencode.db` database, opened read-only | the plugin after each request, history included |
+
+The price of each call is computed from the price list in force at the time of that call. A new price version never changes the valuation of older data.
+
+**Where categories and the rest of the split come from.** The counters are a measurement, while the split into kinds of work is an estimate. The tools do not know what you are working on, so the split is built from several layers. For each axis the first source on the list wins:
+
+1. **A manual tag** on a turn, a card or a whole chat (the editor, `aitrack tag`, `aitrack assign`). This is the only source you count as certain.
+2. **A record from the agent** (`aitrack track`) and the link to a task card when its status was changed in the turn.
+3. **An estimate from context** (OpenCode): the project name, the kinds of tools used and the extensions of edited files.
+4. **Defaults**: category `unclassified`, project `No project`, milestone `no-milestone` (in Polish `nieokreślone`, `Bez projektu`, `bez-milestone`).
+
+Terms:
+- A **category** is any label for a kind of work (`code`, `tests`, `docs` and so on). You invent them yourself, and the editor suggests the ones you already use. An entry can carry weights (`code=70 tests=30`) by which tokens and cost are divided, keeping the total.
+- A **task card** is an optional markdown file (for example from Obsidian). The card provides the status, the project (`projects:`), the parent card (`parent_id:`) and the name. The topmost parent is the **epic**. Only file names and frontmatter are read, never the content of cards.
+- The **project** comes from a card, from `--project`, from the OpenCode project name or from the repository directory.
+- A **milestone** is a major version of a project, determined by the dates in `[releases]` in `config.toml`.
+- **Coverage** is the share of tokens with an assigned category. The editor has a queue that walks you through unclassified items, starting with the ones that matter most, with a suggested split (from the already classified turns of that chat, from words in the card name and from `[keywords]`).
+
+**What is stored.** Counters, model names, dates, identifiers and the project directory. Category and card labels are yours, so do not put private data in them. The content of conversations, code and prompts is neither read nor stored.
+
+## Using it with agents
+
+An AI agent can record what it is working on, so you do not have to assign it by hand afterwards. The call applies to the last turn of the current chat (active within 15 minutes):
+
+```powershell
+aitrack track --session claude:<session-id> --project MyGame --work code=70 --work tests=30
+aitrack track --session claude:<session-id> --task task-<uuid> --work code        # with a task card
+```
+
+In Codex the session ID comes from the `CODEX_THREAD_ID` variable, in Claude Code it has the form `claude:<uuid>`. You can put this in the agent's instructions (`AGENTS.md`, `CLAUDE.md`, a skill). Manual assignments take precedence over the agent's record.
+
+## Configuration
+
+`aitrack setup` creates `config.toml` in the data directory `~/.aitrack` (on Windows `C:\Users\<you>\.aitrack`; change it with the `AITRACK_HOME` variable). It is deliberately not `%LOCALAPPDATA%`, because apps packaged as MSIX see a private, virtualised copy there and hooks from different programs would write to different databases.
 
 ```toml
-[sources]            # z których narzędzi importować
+language = "en"      # "en" (default), "pl" or "auto" (system language); the AITRACK_LANG variable wins
+
+[sources]            # which tools to import from
 codex = true
 claude = true
 opencode = true
 
-[tasks]              # opcjonalnie: karty zadań jako pliki markdown (np. vault Obsidiana)
-vault = "C:/Users/ja/Notatki"
-folder = "Brain/Tasks"   # pliki: "<tytuł> - task-<uuid>.md" z frontmatterem status/parent_id/projects
+[tasks]              # optional: task cards as markdown files (for example an Obsidian vault)
+vault = "C:/Users/me/Notes"
+folder = "Brain/Tasks"   # files: "<title> - task-<uuid>.md" with status/parent_id/projects frontmatter
 
-[releases]           # opcjonalnie: etapy projektu według dat
-MojaGra = [["2026-01-01", "MojaGra Alpha"], ["2026-06-01", "MojaGra Beta"]]
+[releases]           # optional: project milestones by date
+MyGame = [["2026-01-01", "MyGame Alpha"], ["2026-06-01", "MyGame Beta"]]
 
-[keywords]           # słowa naprowadzające podpowiedzi w kolejce (wyrażenia regularne)
-kod = "kod|refactor|implement"
+[keywords]           # words that steer the queue suggestions (regular expressions)
+code = "code|refactor|implement"   # without this table the defaults for your language are used
 ```
 
-Bez kart zadań wszystko działa na projektach i kategoriach. Karty dodają epiki, statusy, koszt na ukończoną kartę i linki do notatek.
+Without task cards everything works on projects and categories. Cards add epics, statuses, cost per completed card and links to notes.
 
-## Ceny
+## Prices
 
-Pakiet zawiera katalog cen Standard API (USD za milion tokenów) z datą i źródłem. `aitrack prices update` dodaje nowe wersje, ale **nigdy nie zmienia wyceny istniejących danych**. Brakujący model dopiszesz w edytorze (zakładka Ceny API) albo poleceniem `aitrack prices add`. Ceny są katalogowe i mogą się zmienić, sprawdź je u dostawcy.
+The package ships a Standard API price catalogue (USD per million tokens) with a date and a source. `aitrack prices update` adds new versions but **never changes the valuation of existing data**. You can add a missing model in the editor (the API prices tab) or with `aitrack prices add`. Prices are list prices and may change, so check them with the provider.
 
-## Kopie i przenoszenie
+## What is in the data directory
+
+| File | Content |
+|---|---|
+| `usage.sqlite3` | all the data (the only file you must not lose) |
+| `config.toml` | your settings |
+| `dashboard.html` | the most recently built report (safe to delete, it is rebuilt) |
+| `last-report.txt` | the report of the last Codex task |
+| `backups/` | copies of the database before a schema migration or an import |
+
+Dates in the database are UTC. The report and its date filters use local time, while `aitrack doctor` shows the latest records in UTC.
+
+## Troubleshooting
+
+Start with `aitrack doctor`.
+
+- **No Codex data.** Approve the hooks in Codex Settings → Hooks (after every change to the entries they need approving again) and make sure `~/.codex/config.toml` has `codex_hooks = true`. Codex only counts data from the moment the hooks were installed.
+- **Data is counted twice.** You still have old hooks from another tracker. `doctor` warns about old `tracker.py` entries. Remove them by hand.
+- **Two different databases.** Do not point the data directory into `%LOCALAPPDATA%`. Apps packaged as MSIX (for example the desktop Claude app) see their own copy there. The default `~/.aitrack` is safe. Check that different windows do not have different `AITRACK_HOME` values.
+- **A model without a price.** `aitrack prices missing`, then `aitrack prices add` or the API prices tab in the editor. A missing price means no valuation, not a cost of zero.
+- **Python or the environment changed.** The hooks store the full path to the interpreter. After reinstalling Python or the tool, run `aitrack setup` again and the entries are refreshed without duplicates.
+- **The editor does not open.** `aitrack edit --no-browser` prints the address. It works only on this computer and only with the token from that address.
+
+## Limitations
+
+- The interface is available in English and Polish. Categories you have already saved stay in the language you typed them in.
+- Amounts are the equivalent of API list prices (Standard), without tools, taxes and credits. They do not reflect a subscription or plan limits.
+- Claude Code is counted from local logs, so conversations from an app that leaves no Claude Code logs are not visible.
+- The split into categories is an estimate unless you assigned it by hand.
+
+## Backup and moving
 
 ```powershell
-aitrack export D:\Kopie            # zip z bazą i konfiguracją
-aitrack import plik.zip --replace  # przywrócenie (kopia poprzedniej bazy trafia do backups/)
+aitrack export D:\Backups            # a zip with the database and configuration
+aitrack import file.zip --replace    # restore (a copy of the previous database goes to backups/)
 ```
 
-Baza ma wersję schematu. Przed migracją tworzona jest kopia w `backups/`, a baza z nowszej wersji jest odrzucana.
+The database has a schema version. A copy is made in `backups/` before a migration, and a database from a newer version is rejected.
 
-## Przejście ze starego trackera
+## Uninstalling
 
-Skopiuj `usage.sqlite3` do katalogu danych AITrack, uruchom `aitrack doctor` i usuń stare hooki wskazujące na `tracker.py` (doctor je wskaże, bo inaczej dane liczyłyby się podwójnie), a potem `aitrack setup`.
+`aitrack uninstall` removes the hooks and the plugin. The data stays in the data directory; delete it by hand if you do not need it. Then `uv tool uninstall aitrack`.
 
-## Odinstalowanie
-
-`aitrack uninstall` zdejmuje hooki i wtyczkę. Dane zostają w katalogu danych, usuń go ręcznie, jeśli nie są potrzebne. Potem `uv tool uninstall aitrack`.
-
-## Rozwój
+## Development
 
 ```powershell
 python -m pip install -e .
 $env:PYTHONPATH = "src"; python -X utf8 -m unittest discover -s tests
 ```
 
-Testy używają tymczasowych katalogów i nie dotykają Twoich plików. Licencja: MIT.
+Tests use temporary directories and do not touch your files. User-facing text is localised: see `AGENTS.md` for how to add a string or a language. License: MIT.

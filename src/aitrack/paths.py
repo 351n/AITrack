@@ -1,6 +1,5 @@
 """Every filesystem location the tracker uses, resolved on demand so tests and demo mode can redirect them."""
 import os
-import sys
 from pathlib import Path
 
 
@@ -9,13 +8,10 @@ def data_dir() -> Path:
     for var in ("AITRACK_HOME", "CODEX_TOKEN_TRACKER_HOME"):  # the second is the pre-package name
         if os.environ.get(var):
             return Path(os.environ[var]).expanduser()
-    if sys.platform == "win32":
-        base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
-    elif sys.platform == "darwin":
-        base = Path.home() / "Library" / "Application Support"
-    else:
-        base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-    return base / "aitrack"
+    # Deliberately ~/.aitrack and not %LOCALAPPDATA%: apps packaged as MSIX (the Claude desktop app, Store
+    # Python) get a private, virtualised view of AppData, so hooks started from different apps would
+    # silently write to different databases.
+    return Path.home() / ".aitrack"
 
 
 def config_file() -> Path:

@@ -9,6 +9,7 @@ import re
 import os
 
 from . import brain, rates
+from .i18n import tr, trn
 
 TASK = re.compile(r"task-[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}")
 DEFAULT = "category:bez-karty"
@@ -57,10 +58,10 @@ def get(db, sid, tid, history=True):
     rows = db.execute("""SELECT label,weight,source FROM allocations
                          WHERE session=? AND turn=? ORDER BY label""", (sid,tid)).fetchall()
     if not rows and sid.startswith("opencode:") and db.execute("SELECT 1 FROM sqlite_master WHERE name='opencode_context'").fetchone():
-        rows=db.execute("""SELECT label,1,'OpenCode / narzędzia' FROM opencode_context
+        rows=db.execute("""SELECT label,1,'opencode / tools' FROM opencode_context
                            WHERE session=? AND turn=? AND (? OR label!='category:bez-karty') ORDER BY label""",(sid,tid,history)).fetchall()
     if history and not rows and db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='history_estimates'").fetchone():
-        rows=db.execute("""SELECT label,1,'historia / '||method FROM history_estimates
+        rows=db.execute("""SELECT label,1,'history / '||method FROM history_estimates
                            WHERE session=? AND turn=? AND method!='existing' ORDER BY label""",(sid,tid)).fetchall()
     return rows or [(DEFAULT, 1, "default")]
 
@@ -172,13 +173,13 @@ def run(db, args):
             print(at,sid,tid,get(db,sid,tid)[0][2],describe(db,sid,tid,names))
         return
     result = totals(db,args.session,args.days)
-    print("Szacowany podział według tur · cache wliczony w input · USD API Standard")
+    print(tr("Estimated split by turn · cache included in input · USD API Standard"))
     for k,(inp,cache,out,cost,missing,priced) in sorted(result.items(),key=lambda x: -x[1][0]-x[1][2]):
         usd = rates.money(Decimal(cost.numerator)/Decimal(cost.denominator)) if priced else "?"
         if missing:
-            usd += " (niepełna wycena lub liczniki)"
-        print(f"{names.get(k,k)}  I={inp:,} cache={cache:,} O={out:,} razem={inp+out:,}  {usd}")
+            usd += tr(" (incomplete pricing or counters)")
+        print(tr("{name}  I={inp} cache={cache} O={out} total={total}  {usd}", name=names.get(k,k), inp=f"{inp:,}", cache=f"{cache:,}", out=f"{out:,}", total=f"{inp+out:,}", usd=usd))
         if k in names:
             print("  "+k)
-    print("Razem znane tokeny:",format(sum(r[0]+r[2] for r in result.values()),","))
+    print(tr("Known tokens in total:"),format(sum(r[0]+r[2] for r in result.values()),","))
 

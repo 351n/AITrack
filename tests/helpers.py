@@ -3,6 +3,8 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
+from aitrack import i18n
+
 
 class Sandbox:
     """Redirects every location aitrack touches into a temp folder."""
@@ -19,3 +21,6 @@ class Sandbox:
         self.addCleanup(patcher.stop)
         os.environ.pop("CODEX_TOKEN_TRACKER_HOME", None)
         os.environ.pop("AITRACK_NO_CARDS", None)
+        os.environ["AITRACK_LANG"] = "en"  # restored by the env patcher
+        i18n.reset()
+        self.addCleanup(i18n.reset)

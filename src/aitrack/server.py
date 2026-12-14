@@ -17,6 +17,7 @@ import threading
 import webbrowser
 
 from . import paths
+from .i18n import tr
 
 TASK = re.compile(r"task-[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}")
 ID = re.compile(r"[\w:.-]{1,160}")
@@ -32,10 +33,10 @@ class Invalid(ValueError):
 
 def text(value, limit, name, pattern=None):
     if not isinstance(value, str) or not value.strip() or len(value) > limit or not value.isprintable():
-        raise Invalid(f"Nieprawidłowe pole: {name}")
+        raise Invalid(tr("Invalid field: {name}", name=name))
     value = value.strip()
     if value.startswith("-") or (pattern and not pattern.fullmatch(value)):
-        raise Invalid(f"Nieprawidłowe pole: {name}")
+        raise Invalid(tr("Invalid field: {name}", name=name))
     return value
 
 
@@ -44,26 +45,27 @@ def optional(body, key, limit, pattern=None):
     return None if value in (None, "") else text(value, limit, key, pattern)
 
 
-NAMES = {"rates": "stawki", "writes": "zapis cache", "long": "stawki powyżej progu",
-         "long_writes": "zapis cache powyżej progu"}
+def field_name(key):
+    return {"rates": tr("rates"), "writes": tr("cache write"), "long": tr("rates above the threshold"),
+            "long_writes": tr("cache write above the threshold")}.get(key, key)
 
 
 def numbers(body, key, count, required=False):
     value = body.get(key)
-    label = NAMES.get(key, key)
+    label = field_name(key)
     if value in (None, "", []) or (isinstance(value, list) and all(v in (None, "") for v in value)):
         if required:
-            raise Invalid(f"Uzupełnij pole: {label}")
+            raise Invalid(tr("Fill in the field: {name}", name=label))
         return None
     if not isinstance(value, list) or len(value) != count or any(v in (None, "") for v in value):
-        raise Invalid(f"Pole {label}: podaj wszystkie {count} wartości albo żadnej")
+        raise Invalid(tr("Field {name}: provide all {count} values or none", name=label, count=count))
     return [text(str(v).replace(",", "."), 20, label, NUMBER) for v in value]
 
 
 def labels(body, key, pattern=LABEL):
     value = body.get(key) or []
     if not isinstance(value, list) or len(value) > 30:
-        raise Invalid(f"Nieprawidłowe pole: {key}")
+        raise Invalid(tr("Invalid field: {name}", name=key))
     return [text(v, 80, key, pattern) for v in value if v not in (None, "")]
 
 
@@ -89,12 +91,12 @@ def command(body):
                 args += [flag, *values]
         above = optional(body, "above", 9, re.compile(r"\d{1,9}"))
         if bool(above) != bool(numbers(body, "long", 3)):
-            raise Invalid("Próg i taryfa powyżej progu muszą być podane razem")
+            raise Invalid(tr("The threshold and the rates above it must be given together"))
         if above:
             args.append("--above=" + above)
         if body.get("fill_missing") is True:
             if not since:
-                raise Invalid("Uzupełnianie braków wymaga daty od")
+                raise Invalid(tr("Filling gaps requires a from date"))
             args.append("--fill-missing")
         return args, True
     if action == "tag":
@@ -110,7 +112,7 @@ def command(body):
         milestone = optional(body, "milestone", 160)
         extra = (["--milestone=" + milestone] if milestone else []) + ["--work=" + w for w in labels(body, "work")]
         if not extra:
-            raise Invalid("Podaj kategorie lub milestone")
+            raise Invalid(tr("Provide categories or a milestone"))
         return args + extra, True
     if action == "assign":
         args = ["assign", "--session=" + text(body.get("session"), 160, "session", ID),
@@ -118,9 +120,9 @@ def command(body):
         tasks = labels(body, "tasks", re.compile(TASK.pattern + r"(=\d{1,6})?"))
         categories = labels(body, "categories")
         if not tasks and not categories:
-            raise Invalid("Podaj kartę lub kategorię")
+            raise Invalid(tr("Provide a card or a category"))
         return args + ["--task=" + t for t in tasks] + ["--category=" + c for c in categories], True
-    raise Invalid("Nieznana akcja")
+    raise Invalid(tr("Unknown action"))
 
 
 def run(args):
@@ -167,7 +169,7 @@ def handler(token, port, stop):
             url = urlparse(self.path)
             given = parse_qs(url.query).get("t", [""])[0]
             if not self.trusted() or url.path != "/" or not hmac.compare_digest(given, token):
-                return self.send(403, "Brak dostępu", "text/plain; charset=utf-8")
+                return self.send(403, tr("Access denied"), "text/plain; charset=utf-8")
             self.send(200, page(token), "text/html; charset=utf-8")
 
         def do_POST(self):
@@ -178,19 +180,19 @@ def handler(token, port, stop):
                 size = -1
             if not 0 < size <= 20000:
                 self.close_connection = True
-                return self.send(413, json.dumps({"ok": False, "err": "Nieprawidłowe żądanie"}, ensure_ascii=False))
+                return self.send(413, json.dumps({"ok": False, "err": tr("Invalid request")}, ensure_ascii=False))
             raw = self.rfile.read(size)
             origin = self.headers.get("Origin")
             if (not self.trusted() or self.path != "/api" or not hmac.compare_digest(self.headers.get("X-Token", ""), token)
                     or (origin and origin.removeprefix("http://") not in hosts)
                     or not self.headers.get("Content-Type", "").startswith("application/json")):
-                return self.send(403, json.dumps({"ok": False, "err": "Brak dostępu"}, ensure_ascii=False))
+                return self.send(403, json.dumps({"ok": False, "err": tr("Access denied")}, ensure_ascii=False))
             try:
                 body = json.loads(raw)
                 if not isinstance(body, dict):
-                    raise Invalid("Nieprawidłowe żądanie")
+                    raise Invalid(tr("Invalid request"))
                 if body.get("action") == "stop":
-                    self.send(200, json.dumps({"ok": True, "out": "Edytor zamknięty."}))
+                    self.send(200, json.dumps({"ok": True, "out": tr("Editor closed.")}))
                     return stop()
                 if body.get("action") == "rebuild":
                     ok, out, err = run(["dashboard"])
@@ -204,7 +206,7 @@ def handler(token, port, stop):
                     built, _, berr = run(["dashboard"])
                     reply["reload"] = built
                     if not built:
-                        reply["err"] = "Zapisano, ale nie udało się przebudować raportu: " + berr
+                        reply["err"] = tr("Saved, but the report could not be rebuilt: ") + berr
                 self.send(200, json.dumps(reply, ensure_ascii=False))
             except (Invalid, ValueError, json.JSONDecodeError) as exc:
                 self.send(400, json.dumps({"ok": False, "err": str(exc)}, ensure_ascii=False))
@@ -221,14 +223,14 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     ok, out, err = run(["dashboard"])
     if not ok:
-        print("Nie udało się zbudować raportu:", err)
+        print(tr("Could not build the report:"), err)
         return 1
     token = secrets.token_urlsafe(24)
     server = HTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler)
     port = server.server_address[1]
     server.RequestHandlerClass = handler(token, port, lambda: threading.Thread(target=server.shutdown).start())
     url = f"http://127.0.0.1:{port}/?t={token}"
-    print("Edytor AI działa pod adresem lokalnym (tylko ten komputer). Zamknij to okno albo użyj przycisku Zakończ edycję.", flush=True)
+    print(tr("The editor is running at a local address (this computer only). Close this window or use the End editing button."), flush=True)
     if "--no-browser" in argv:
         print(url, flush=True)
     else:

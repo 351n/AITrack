@@ -12,6 +12,7 @@ from datetime import datetime
 from pathlib import Path
 
 from . import brain, paths
+from .i18n import tr
 
 MARK = "-m aitrack"
 TOOLS = ("codex", "claude", "opencode")
@@ -84,27 +85,27 @@ def _json_hooks(path: Path, wanted: list[tuple], dry_run: bool) -> str:
             group = {"matcher": matcher, **group}
         hooks.setdefault(event, []).append(group)
     if json.dumps(data, sort_keys=True) == before:
-        return f"bez zmian: {path}"
+        return tr("unchanged: {path}", path=path)
     if not dry_run:
         backup = _backup(path)
         _save(path, data)
-        return f"zapisano {path}" + (f" (kopia: {backup.name})" if backup else "")
-    return f"zapisałbym {path}"
+        return tr("saved {path}", path=path) + (tr(" (backup: {name})", name=backup.name) if backup else "")
+    return tr("would save {path}", path=path)
 
 
 def _json_remove(path: Path, dry_run: bool) -> str:
     if not path.exists():
-        return f"brak pliku {path}"
+        return tr("no file {path}", path=path)
     data = _load(path)
     removed = _strip(data.get("hooks", {}))
     if not removed:
-        return f"nic do usunięcia w {path}"
+        return tr("nothing to remove in {path}", path=path)
     if "hooks" in data and not data["hooks"]:
         del data["hooks"]
     if not dry_run:
         _backup(path)
         _save(path, data)
-    return f"usunięto {removed} wpisów z {path}"
+    return tr("removed {removed} entries from {path}", removed=removed, path=path)
 
 
 # --- Codex ---------------------------------------------------------------------------------
@@ -135,7 +136,7 @@ def enable_codex_feature(dry_run: bool) -> str:
     path = paths.codex_home() / "config.toml"
     text = path.read_text(encoding="utf-8-sig") if path.exists() else ""
     if codex_feature_enabled():
-        return "Codex: hooki są już włączone"
+        return tr("Codex: hooks are already enabled")
     if re.search(r"^\s*codex_hooks\s*=", text, re.M):
         new = re.sub(r"^(\s*codex_hooks\s*=\s*)\w+", r"\1true", text, count=1, flags=re.M)
     elif re.search(r"^\[features\]\s*$", text, re.M):
@@ -146,7 +147,7 @@ def enable_codex_feature(dry_run: bool) -> str:
         _backup(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(new, encoding="utf-8", newline="\n")
-    return ("włączono" if not dry_run else "włączyłbym") + f" codex_hooks w {path}"
+    return (tr("enabled codex_hooks in {path}", path=path) if not dry_run else tr("would enable codex_hooks in {path}", path=path))
 
 
 # --- Claude Code ---------------------------------------------------------------------------
@@ -212,7 +213,7 @@ def install(tool: str, dry_run: bool = False) -> list[str]:
         notes = [_json_hooks(codex_file(), codex_wanted(brain.vault_root() is not None), dry_run)]
         if codex_feature_enabled() is not True:
             notes.append(enable_codex_feature(dry_run))
-        notes.append("W Codexie otwórz Settings → Hooks i zatwierdź nowe wpisy AITrack.")
+        notes.append(tr("In Codex open Settings → Hooks and approve the new AITrack entries."))
         return notes
     if tool == "claude":
         return [_json_hooks(claude_file(), claude_wanted(), dry_run)]
@@ -220,12 +221,12 @@ def install(tool: str, dry_run: bool = False) -> list[str]:
         path = opencode_plugin()
         text = opencode_source()
         if path.exists() and path.read_text(encoding="utf-8") == text:
-            return [f"bez zmian: {path}"]
+            return [tr("unchanged: {path}", path=path)]
         if not dry_run:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8", newline="\n")
-        return [("zapisano " if not dry_run else "zapisałbym ") + str(path)]
-    raise ValueError(f"Nieznane narzędzie: {tool}")
+        return [tr("saved {path}", path=path) if not dry_run else tr("would save {path}", path=path)]
+    raise ValueError(tr("Unknown tool: {tool}", tool=tool))
 
 
 def uninstall(tool: str, dry_run: bool = False) -> list[str]:
@@ -236,11 +237,11 @@ def uninstall(tool: str, dry_run: bool = False) -> list[str]:
     if tool == "opencode":
         folder = opencode_plugin().parent
         if not folder.exists():
-            return [f"brak {folder}"]
+            return [tr("not present: {path}", path=folder)]
         if not dry_run:
             shutil.rmtree(folder)
-        return [f"usunięto {folder}"]
-    raise ValueError(f"Nieznane narzędzie: {tool}")
+        return [tr("removed {path}", path=folder)]
+    raise ValueError(tr("Unknown tool: {tool}", tool=tool))
 
 
 def status(tool: str) -> dict:
