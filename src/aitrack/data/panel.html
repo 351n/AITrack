@@ -3,31 +3,26 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#192841;font:14px 'Segoe UI',sans-serif;--line:#e1e6ef;--muted:#60708a;--purple:#6156cf}button,select,input{font:inherit;color:inherit;background:white;border:1px solid #d5dce7;border-radius:8px;padding:8px;max-width:100%}button,select,summary{cursor:pointer}button:hover,summary:hover{color:#5146c7;background:#f2f1ff}header{background:#15213a;color:white;padding:19px 3%;display:flex;align-items:center;gap:12px}header b{font-size:19px;letter-spacing:-.4px}header small{color:#ced8e8;margin-left:auto}header svg{background:#766be8;padding:6px;border-radius:9px}#csv{background:#d6fae9;border:none;color:#134837;font-weight:600;padding:10px 16px}
 main{max-width:1700px;padding:24px 3%;margin:auto;display:grid;grid-template-columns:255px minmax(0,1fr);gap:22px}aside,article,.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px}aside{align-self:start}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-.8px}h2{font-size:16px;letter-spacing:-.25px}small,.sub{color:var(--muted);font-size:12px;line-height:1.55}.flex{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}#reset{border:none;font-size:13px;color:var(--purple)}aside label{display:block;color:var(--muted);font-size:12px;margin:12px 0 5px}input{width:100%}aside select{width:100%;margin-top:13px}details{position:relative;border-top:1px solid var(--line);margin-top:10px}summary{padding:10px 0 2px;font-weight:600}summary span{float:right;color:var(--purple);font-size:12px}.options{max-height:270px;overflow:auto}.options label{display:flex;align-items:start;gap:6px;margin:9px 0;overflow-wrap:anywhere;color:#314261;cursor:pointer}.options input{width:auto;accent-color:var(--purple)}details>input{margin-top:8px;font-size:12px}aside p{margin-top:23px}
-section{min-width:0}.cards,.charts{display:grid;gap:14px;margin:17px 0;grid-template-columns:repeat(5,minmax(0,1fr))}.card b{display:block;font-size:clamp(18px,1.7vw,30px);letter-spacing:-.8px;margin:7px 0;font-variant-numeric:tabular-nums}.card:first-child{background:#5148be;color:white;border-color:#5148be}.card:first-child small{color:#eeeaff}.charts{grid-template-columns:1.4fr 1fr}.charts article{min-width:0}.legend{margin-top:12px;display:flex;gap:16px;font-size:12px;color:var(--muted)}.pick{cursor:pointer;border-radius:6px}.pick:hover{background:#f2f1ff}.pick:focus-visible{outline:2px solid #5146c7}.pick.on{font-weight:700;color:#5148be}.pick.off{opacity:.45}.legend .pick{padding:2px 6px}.item.pick{padding:3px 5px}i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}.plotwrap{display:flex;gap:6px}.plotwrap .plot{flex:1;min-width:0}.yaxis{position:relative;width:62px;height:163px;margin:14px 0 6px;flex:none;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}.yaxis span{position:absolute;right:0;transform:translateY(50%);line-height:1;white-space:nowrap}.plot{height:163px;display:flex;gap:3px;margin:14px 0 6px;align-items:end;background:repeating-linear-gradient(0deg,#e9edf4 0 1px,transparent 1px 25%)}.day{height:100%;flex:1;display:flex;justify-content:end;align-items:center;flex-direction:column;min-width:0}.day div{width:100%;max-width:40px}.day:hover{background:#e8e7fd}.bar{height:7px;border-radius:6px;background:#eff1f6;margin-top:5px;overflow:hidden}.bar div{height:100%;border-radius:6px;background:var(--purple)}#rank{margin-top:14px;max-height:200px;overflow:auto;padding-right:6px}.item{margin-bottom:13px;font-size:13px;overflow-wrap:anywhere}.scroll{overflow:auto;max-height:520px;margin:14px -6px 6px}table{border-collapse:collapse;font-size:13px;width:100%;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:12px 9px;border-bottom:1px solid var(--line)}th{background:#f4f6fa;position:sticky;top:0;color:#53617a;font-weight:600}td:first-child,th:first-child{text-align:left;white-space:normal;min-width:160px;max-width:330px;overflow-wrap:anywhere}tr:hover{background:#f9faff}td:nth-child(2){font-weight:700;color:#5148be}#note{margin-top:14px}#chips{display:flex;gap:6px;flex-wrap:wrap}#chips button{font-size:12px;padding:5px 8px;background:#eeedff;color:#5148be;margin-top:9px;overflow-wrap:anywhere}#notice{color:#995615}.delta{display:block;font-weight:600}.card .delta.up{color:#a4511c}.card .delta.down{color:#0f7a5c}.card:first-child .delta{color:#fff}.cover .links{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;font-size:12px}.cover .links span{padding:2px 6px;background:#f2f1ff;color:#5148be}#rank.heatmode{max-height:none}.heatwrap{overflow:auto;max-height:340px}.heat{font-size:11px;width:auto}.heat td,.heat th{padding:5px 6px;text-align:center;border:2px solid #fff;min-width:46px;max-width:none}.heat th{position:sticky;top:0;background:#fff;white-space:nowrap}.heat tbody th{position:static;text-align:left;max-width:170px;white-space:normal}.heat td:nth-child(n){font-weight:500;color:#192841}th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:#5146c7}tr.warn td{background:#fff6e8}a.open{text-decoration:none;color:#5146c7;font-weight:700;padding:0 3px}.tabs,.xctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}.tabs .on{background:#eeedff;color:#5148be;border-color:#c9c4f5;font-weight:600}.editor{display:grid;margin-top:12px}.editor>form{grid-area:1/1}.editor>form[aria-hidden=true]{visibility:hidden}.editor .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.editor label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.editor .wide{grid-column:span 2}.editor .check{flex-direction:row;align-items:center;gap:7px;margin-top:10px;color:#192841}.editor .check input{width:auto;accent-color:var(--purple)}.editor .sub{margin-top:6px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button:not([type]){background:#5148be;color:white;border-color:#5148be}.out{white-space:pre-wrap;background:#f4f6fa;border-radius:8px;padding:10px;margin:12px 0 0;max-height:220px;min-height:38px;overflow:auto;font-size:12px}.out.ok{border-left:3px solid #0f7a5c}.out.bad{border-left:3px solid #a4511c}.fold{border:none;background:none;padding:0 6px 0 0;color:var(--muted);font-size:13px}article.folded>:not(:first-child){display:none}.caret{border:none;background:none;padding:0 5px 0 0;color:#5146c7}tr.subrow td{background:#fbfbfe;font-size:12px}tr.subrow td:first-child{padding-left:30px}.heat td.sum{font-weight:700;background:#f4f6fa}.mixbox{margin-top:12px}.mixbox .lab{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.mixbar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#eff1f6;margin-bottom:8px}.mixbar span{height:100%;transition:width .15s}.chiprow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chip{font-size:12px;padding:4px 10px;border-radius:14px}.chip.on{background:#5148be;color:#fff;border-color:#5148be}.mixrow{display:grid;grid-template-columns:12px minmax(110px,1fr) auto minmax(110px,2fr) 66px 14px 30px;align-items:center;gap:8px;margin:5px 0;font-size:13px}.mixrow i{margin:0}.mixrow input[type=range]{accent-color:var(--purple);padding:0}.mixrow input[type=number]{padding:4px 6px}.mixrow small{color:var(--muted)}.mixrow button{padding:2px 8px}.mixname{overflow-wrap:anywhere}.mixadd{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mixadd input{flex:1;min-width:180px}.mixadd input.bad{border-color:#a4511c}.mixhint{font-size:12px;color:#995615;margin-top:4px}.mixempty{font-size:12px;color:var(--muted);margin:4px 0}.qbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#eff1f6;margin-bottom:8px}#qDone{background:#0f7a5c}#qReady{background:#7fd1b0}.qlist{max-height:560px;overflow:auto;margin-top:10px;padding-right:4px}.qitem{border:1px solid var(--line);border-radius:10px;margin-bottom:8px}.qitem.ready{border-color:#9fd9c0;background:#f3fbf7}.qitem.skipped{opacity:.55}.qitem.open{border-color:#c9c4f5;box-shadow:0 0 0 2px #eeedff}.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;cursor:pointer;border-radius:10px}.qrow:hover{background:#f9faff}.qrow:focus-visible{outline:2px solid #5146c7}.qtitle{overflow-wrap:anywhere}.qkind{display:inline-block;font-size:11px;background:#eeedff;color:#5148be;border-radius:8px;padding:1px 7px;margin-right:6px}.qctx{grid-column:1;color:var(--muted)}.qnums{grid-row:1/3;grid-column:2;text-align:right}.qnums b{display:block;color:#5148be}.qmix{grid-column:1/-1;font-size:12px;color:#0f7a5c}.qbody{padding:0 12px 12px}button.primary{background:#5148be;color:#fff;border-color:#5148be}#qMore{margin-top:6px}
-@media(max-width:1150px){.cards{grid-template-columns:1fr 1fr}.cards .cover{grid-column:1/-1}.charts{grid-template-columns:1fr}}@media(max-width:740px){main{grid-template-columns:1fr}header{flex-wrap:wrap}header small{order:4;width:100%}header button{margin-left:auto}.card{padding:11px}aside{padding:13px}.cards{gap:7px}aside details{margin-top:4px}main{padding:12px}.card b{font-size:17px}}
+section{min-width:0}.cards,.charts{display:grid;gap:14px;margin:17px 0;grid-template-columns:repeat(5,minmax(0,1fr))}.card b{display:block;font-size:clamp(18px,1.7vw,30px);letter-spacing:-.8px;margin:7px 0;font-variant-numeric:tabular-nums}.card:first-child{background:#5148be;color:white;border-color:#5148be}.card:first-child small{color:#eeeaff}.charts{grid-template-columns:1.4fr 1fr}.charts article{min-width:0}.legend{margin-top:12px;display:flex;gap:16px;font-size:12px;color:var(--muted)}.pick{cursor:pointer;border-radius:6px}.pick:hover{background:#f2f1ff}.pick:focus-visible{outline:2px solid #5146c7}.pick.on{font-weight:700;color:#5148be}.pick.off{opacity:.45}.legend .pick{padding:2px 6px}.item.pick{padding:3px 5px}i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}.plotwrap{display:flex;gap:6px}.plotwrap .plot{flex:1;min-width:0}.yaxis{position:relative;width:62px;height:163px;margin:14px 0 6px;flex:none;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}.yaxis span{position:absolute;right:0;transform:translateY(50%);line-height:1;white-space:nowrap}.plot{height:163px;display:flex;gap:3px;margin:14px 0 6px;align-items:end;background:repeating-linear-gradient(0deg,#e9edf4 0 1px,transparent 1px 25%)}.day{height:100%;flex:1;display:flex;justify-content:end;align-items:center;flex-direction:column;min-width:0}.day div{width:100%;max-width:40px}.day:hover{background:#e8e7fd}.bar{height:7px;border-radius:6px;background:#eff1f6;margin-top:5px;overflow:hidden}.bar div{height:100%;border-radius:6px;background:var(--purple)}#rank{margin-top:14px;max-height:200px;overflow:auto;padding-right:6px}.item{margin-bottom:13px;font-size:13px;overflow-wrap:anywhere}.scroll{overflow:auto;max-height:520px;margin:14px -6px 6px}table{border-collapse:collapse;font-size:13px;width:100%;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:12px 9px;border-bottom:1px solid var(--line)}th{background:#f4f6fa;position:sticky;top:0;color:#53617a;font-weight:600}td:first-child,th:first-child{text-align:left;white-space:normal;min-width:160px;max-width:330px;overflow-wrap:anywhere}tr:hover{background:#f9faff}td:nth-child(2){font-weight:700;color:#5148be}#note{margin-top:14px}#chips{display:flex;gap:6px;flex-wrap:wrap}#chips button{font-size:12px;padding:5px 8px;background:#eeedff;color:#5148be;margin-top:9px;overflow-wrap:anywhere}#notice{color:#995615}.delta{display:block;font-weight:600}.card .delta.up{color:#a4511c}.card .delta.down{color:#0f7a5c}.card:first-child .delta{color:#fff}.cover .links{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;font-size:12px}.cover .links span{padding:2px 6px;background:#f2f1ff;color:#5148be}#rank.heatmode{max-height:none}.heatwrap{overflow:auto;max-height:340px}.heat{font-size:11px;width:auto}.heat td,.heat th{padding:5px 6px;text-align:center;border:2px solid #fff;min-width:46px;max-width:none}.heat th{position:sticky;top:0;background:#fff;white-space:nowrap}.heat tbody th{position:static;text-align:left;max-width:170px;white-space:normal}.heat td:nth-child(n){font-weight:500;color:#192841}th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:#5146c7}tr.warn td{background:#fff6e8}a.open{text-decoration:none;color:#5146c7;font-weight:700;padding:0 3px}.tabs,.xctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}.tabs .on{background:#eeedff;color:#5148be;border-color:#c9c4f5;font-weight:600}.editor{display:grid;margin-top:12px}.editor>form{grid-area:1/1}.editor>form[aria-hidden=true]{visibility:hidden}.editor .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.editor label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.editor .wide{grid-column:span 2}.editor .check{flex-direction:row;align-items:center;gap:7px;margin-top:10px;color:#192841}.editor .check input{width:auto;accent-color:var(--purple)}.editor .sub{margin-top:6px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button:not([type]){background:#5148be;color:white;border-color:#5148be}.fold{border:none;background:none;padding:0 6px 0 0;color:var(--muted);font-size:13px}article.folded>:not(:first-child){display:none}.caret{border:none;background:none;padding:0 5px 0 0;color:#5146c7}tr.subrow td{background:#fbfbfe;font-size:12px}tr.subrow td:first-child{padding-left:30px}.heat td.sum{font-weight:700;background:#f4f6fa}.mixbox{margin-top:12px}.mixbox .lab{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.mixbar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#eff1f6;margin-bottom:8px}.mixbar span{height:100%;transition:width .15s}.chiprow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chip{font-size:12px;padding:4px 10px;border-radius:14px}.chip.on{background:#5148be;color:#fff;border-color:#5148be}.mixrow{display:grid;grid-template-columns:12px minmax(110px,1fr) auto minmax(110px,2fr) 66px 14px 30px;align-items:center;gap:8px;margin:5px 0;font-size:13px}.mixrow i{margin:0}.mixrow input[type=range]{accent-color:var(--purple);padding:0}.mixrow input[type=number]{padding:4px 6px}.mixrow small{color:var(--muted)}.mixrow button{padding:2px 8px}.mixname{overflow-wrap:anywhere}.mixadd{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mixadd input{flex:1;min-width:180px}.mixadd input.bad{border-color:#a4511c}.mixhint{font-size:12px;color:#995615;margin-top:4px}.mixempty{font-size:12px;color:var(--muted);margin:4px 0}.qbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#eff1f6;margin-bottom:8px}#qDone,#cDone{background:#0f7a5c}#qReady,#cReady{background:#7fd1b0}.qlist{overflow:auto;margin-top:10px;padding-right:4px}.qitem{border:1px solid var(--line);border-radius:10px;margin-bottom:8px}.qitem.ready{border-color:#9fd9c0;background:#f3fbf7}.qitem.skipped{opacity:.55}.qitem.open{border-color:#c9c4f5;box-shadow:0 0 0 2px #eeedff}.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;cursor:pointer;border-radius:10px}.qrow:hover{background:#f9faff}.qrow:focus-visible{outline:2px solid #5146c7}.qtitle{overflow-wrap:anywhere}.qkind{display:inline-block;font-size:11px;background:#eeedff;color:#5148be;border-radius:8px;padding:1px 7px;margin-right:6px}.qctx{grid-column:1;color:var(--muted)}.qnums{grid-row:1/3;grid-column:2;text-align:right}.qnums b{display:block;color:#5148be}.qmix{grid-column:1/-1;font-size:12px;color:#0f7a5c}.qbody{padding:0 12px 12px}button.primary{background:#5148be;color:#fff;border-color:#5148be}#qMore,#cMore{margin-top:6px}
+nav{display:flex;gap:4px;margin-left:18px}header nav button,header .app button{background:none;border-color:transparent;color:#ced8e8}header nav button:hover,header .app button:hover{background:#22304f;color:white}header nav button.on{background:#766be8;color:white;font-weight:600}header .app{display:flex;gap:6px}header .app button{border-color:#3a4a6b}[hidden]{display:none!important}main.wide{grid-template-columns:minmax(0,1fr)}main.wide aside,main.wide #chips,main.wide #range{display:none}.quiet{visibility:hidden}
+.qlist{max-height:calc(100vh - 330px);min-height:340px}.qpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 12px 10px}.qpick input[type=text]{width:230px;padding:5px 8px;font-size:12px}.qpick input.bad{border-color:#a4511c}.qpick button{font-size:12px;padding:4px 10px}.qpick .chip.on{background:#5148be;color:#fff}.qpick .gap{margin-left:auto}.qtitle input{width:auto;margin:0 8px 0 0;accent-color:var(--purple)}.qturns{padding:0 12px 12px;font-size:12px}.qturns label{display:flex;gap:8px;padding:3px 0;color:#192841}.qturns input{width:auto;accent-color:var(--purple)}.bulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:13px}.bulk input[type=text]{width:260px}.bulk label{display:flex;gap:6px;align-items:center}.bulk label input{width:auto}
+#priceTable td:nth-child(n){font-weight:400;color:#192841;vertical-align:top}#priceTable td:first-child{font-weight:600}#priceTable small{display:block;font-weight:400}#priceTable td.low{color:#0f7a5c;font-weight:700}#priceTable tr.old td{color:var(--muted)}#priceTable a{color:#5146c7}.priceScroll{max-height:calc(100vh - 300px);min-height:300px}#priceForm{margin-top:17px}
+.snack{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);display:flex;align-items:center;gap:12px;min-width:260px;max-width:min(640px,calc(100vw - 32px));padding:13px 16px;border-radius:10px;background:#15213a;color:white;box-shadow:0 8px 28px rgba(21,33,58,.35);font-size:14px;opacity:0;visibility:hidden;transition:opacity .15s,transform .15s,visibility .15s;z-index:20}.snack.show{opacity:1;visibility:visible;transform:translate(-50%,0)}.snack::before{content:'✓';font-weight:700;color:#7fd1b0}.snack.bad{background:#7a2f12}.snack.bad::before{content:'!';color:#ffd9c7}.snack.busy::before,button.spin::before{content:'';width:14px;height:14px;flex:none;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}#snackText{white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto}#snackClose{margin-left:auto;background:none;border:none;color:inherit;padding:2px 6px}button.spin::before{display:inline-block;width:10px;height:10px;margin-right:7px;vertical-align:-1px}body.busy button.primary,body.busy .app button,body.busy .actions button{pointer-events:none;opacity:.65}@keyframes spin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.snack{transition:none}.snack.busy::before,button.spin::before{animation-duration:3s}}
+@media(max-width:1150px){.cards{grid-template-columns:1fr 1fr}.cards .cover{grid-column:1/-1}.charts{grid-template-columns:1fr}}@media(max-width:740px){main{grid-template-columns:1fr}header{flex-wrap:wrap}header small{order:4;width:100%}nav{margin:0;order:3;width:100%;overflow:auto}#csv.quiet{display:none}header button{margin-left:auto}.card{padding:11px}aside{padding:13px}.cards{gap:7px}aside details{margin-top:4px}main{padding:12px}.card b{font-size:17px}}
 </style>
-<header><svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><path d="M5 18V11M12 18V4M19 18V8"/></svg><b>AI usage</b><small>Local report &nbsp; / &nbsp; __DATE__</small><button id="csv">↓ &nbsp; Download CSV</button></header>
+<header><svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><path d="M5 18V11M12 18V4M19 18V8"/></svg><b>AI usage</b><nav id="nav" role="tablist" aria-label="Sections" hidden><button type="button" role="tab" data-go="report">Report</button><button type="button" role="tab" data-go="editor">Editor</button><button type="button" role="tab" data-go="cards">Assign cards</button><button type="button" role="tab" data-go="prices">API prices</button></nav><small>Local report &nbsp; / &nbsp; __DATE__</small><span class="app" id="appButtons" hidden><button type="button" id="rebuild">Refresh data</button><button type="button" id="stop">Close app</button></span><button id="csv">↓ &nbsp; Download CSV</button></header>
 <main><aside><div class="flex"><h2>Filters</h2><button id="reset">Clear</button></div>
 <label style="display:flex;align-items:center;gap:7px;color:#192841;font-size:13px;font-weight:600"><input id="history" style="width:auto;accent-color:#5148be" type="checkbox" checked>Estimates from history</label><small>Turn off to see only the original assignments. Counters stay the same.</small><select id="period" aria-label="Date range"><option value="">All history</option><option value="1">Today</option><option value="yesterday">Yesterday</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="custom">Custom range</option></select>
 <label for="start">From</label><input id="start" type="date"><label for="end">To (inclusive)</label><input id="end" type="date"><div id="filters"></div>
 <p class="sub">Within one filter a single match is enough. Between filters all conditions must hold.</p></aside>
-<section><div class="flex"><h1>Usage overview</h1><span class="sub" id="range"></span></div><div id="chips"></div>
-<article id="editBox" hidden style="margin-top:17px"><div class="flex"><h2>Editor</h2><div class="tabs" role="tablist"><button type="button" role="tab" data-tab="queue">Queue</button><button type="button" role="tab" data-tab="price">API prices</button><button type="button" role="tab" data-tab="card">Card</button><button type="button" role="tab" data-tab="chat">Chat and turn</button><button type="button" id="rebuild">Refresh data</button><button type="button" id="stop">End editing</button></div></div>
+<section><div class="flex"><h1 id="heading">Usage overview</h1><span class="sub" id="range"></span></div><div id="chips"></div>
+<div data-view="editor" hidden><article id="editBox" style="margin-top:17px"><div class="flex"><h2>Work type and milestones</h2><div class="tabs" role="tablist"><button type="button" role="tab" data-tab="queue">Queue</button><button type="button" role="tab" data-tab="card">Card</button><button type="button" role="tab" data-tab="chat">Chat and turn</button></div></div>
 <div class="editor">
 <form data-pane="queue" autocomplete="off">
 <div class="qbar" title="Green: classified, light green: approved for saving"><span id="qDone"></span><span id="qReady"></span></div>
 <div class="flex"><small id="qText"></small><div class="actions" style="margin:0"><label class="check" style="margin:0"><input type="checkbox" id="qSkipped"> Show skipped</label><button type="button" id="qSave" class="primary">Save approved (0)</button></div></div>
 <p class="sub">The queue covers the current filters and date range, starting with the items that affect coverage the most. A card's category covers all of its chats, so start from the top. Click an item, adjust the suggestion and approve. One button saves all approved items and rebuilds the report once.</p>
 <div id="qList" class="qlist"></div><button type="button" id="qMore" hidden></button></form>
-<form data-pane="price" autocomplete="off"><div class="grid">
-<label>Model<input name="model" list="modelList" required></label><label>From (empty = now)<input name="since" placeholder="2026-01-01T00:00:00+00:00"></label>
-<label>Input<input name="r0" inputmode="decimal" required></label><label>Cache read<input name="r1" inputmode="decimal" required></label><label>Output<input name="r2" inputmode="decimal" required></label>
-<label>Cache write 5 min<input name="w0" inputmode="decimal"></label><label>Cache write 1 h<input name="w1" inputmode="decimal"></label>
-<label>Long-context threshold<input name="above" inputmode="numeric" placeholder="e.g. 272000"></label><label>Above: input<input name="l0" inputmode="decimal"></label><label>Above: cache read<input name="l1" inputmode="decimal"></label><label>Above: output<input name="l2" inputmode="decimal"></label><label>Above: write 5 min<input name="lw0" inputmode="decimal"></label><label>Above: write 1 h<input name="lw1" inputmode="decimal"></label>
-<label class="wide">Source (price list URL)<input name="source" required></label></div>
-<label class="check"><input type="checkbox" name="fill"> Fill in historical gaps (requires a from date)</label>
-<p class="sub">USD per million tokens. Every rate is a new, immutable price version. Give the cache write in both fields or in neither.</p>
-<div class="actions"><button>Add rate</button><button type="button" data-run="prices_missing">Show missing prices</button><button type="button" data-run="prices_list">Price list</button></div></form>
 <form data-pane="card" autocomplete="off"><div class="grid">
 <label class="wide">Card<input name="task" list="taskList" required placeholder="Start typing a card name"><small id="cardName"></small></label><label>Milestone<input name="milestone" list="milestoneList"></label></div>
 <div class="mixbox"><span class="lab">Work type</span><div id="cardMix"></div></div>
@@ -42,9 +37,27 @@ section{min-width:0}.cards,.charts{display:grid;gap:14px;margin:17px 0;grid-temp
 <label class="check"><input type="checkbox" name="clear"> Remove the chat or turn tag</label>
 <p class="sub">Work type and milestone are saved as a tag. Turn cards replace the whole split of the selected turn and require a turn to be chosen.</p>
 <div class="actions"><button type="button" data-run="turns">Load turns</button><button>Save work type</button><button type="button" data-run="assign">Assign turn cards</button></div></form>
-</div><pre id="editOut" class="out" aria-live="polite"></pre>
-<datalist id="modelList"></datalist><datalist id="taskList"></datalist><datalist id="milestoneList"></datalist><datalist id="workList"></datalist><datalist id="chatList"></datalist></article>
-<div class="cards" id="cards"></div>
+</div></article></div>
+<div data-view="cards" hidden><article style="margin-top:17px">
+<div class="qbar" title="Green: has a card, light green: chosen, waiting for saving"><span id="cDone"></span><span id="cReady"></span></div>
+<div class="flex"><small id="cText"></small><div class="actions" style="margin:0"><button type="button" id="cAuto"></button><button type="button" id="cSave" class="primary"></button></div></div>
+<p class="sub">Chats with turns that have no card, in the current filters and date range, largest first. Choosing a card covers all turns of the chat without a card, also outside the date range. Turns that already have a card never change. To split a chat between cards, choose single turns.</p>
+<div class="bulk"><label><input type="checkbox" id="cAll"> Select visible</label><input type="text" id="cBulk" list="taskList" placeholder="Card for the selected chats" aria-label="Card for the selected chats"><button type="button" id="cSet"></button><label><input type="checkbox" id="cSkipped"> Show skipped</label><label><input type="checkbox" id="cManual"> Show assigned by hand</label></div>
+<div id="cList" class="qlist"></div><button type="button" id="cMore" hidden></button></article></div>
+<div data-view="prices" hidden><article style="margin-top:17px"><div class="bulk" style="margin-top:0"><input type="search" id="pSearch" placeholder="Search for a model" aria-label="Search for a model" style="width:260px"><label><input type="checkbox" id="pUsed"> Only models I use</label><label><input type="checkbox" id="pOld"> Older and future versions</label></div>
+<div class="scroll priceScroll"><table id="priceTable"><thead id="pHead"></thead><tbody id="pBody"></tbody></table></div>
+<p class="sub">USD per million tokens. Click a header to sort. Green marks the lowest price in a column. The small line under a rate is the price above the long-context threshold. "My mix" is the cost of 1M tokens at that model's standard rates with your whole-history proportions of new input, cache read, cache write and output, so it compares models on your own usage. Without a cache write price it uses the input rate. For Claude, short and long cache write mean 5 minutes and 1 hour.</p></article>
+<article style="margin-top:17px"><form id="priceForm" class="editor" style="display:block" autocomplete="off"><h2 style="margin-bottom:12px">Add rate</h2><div class="bulk" style="margin:0 0 12px"><select id="pCopy" aria-label="Copy rates from another model"></select><button type="button" id="pCopyGo">Copy rates</button><small>Fills in the rates and the source below. The model and the date stay, and nothing is saved until you add the rate.</small></div><div class="grid">
+<label>Model<input name="model" list="modelList" required></label><label>From (empty = now)<input name="since" placeholder="2026-01-01T00:00:00+00:00"></label>
+<label>Input<input name="r0" inputmode="decimal" required></label><label>Cache read<input name="r1" inputmode="decimal" required></label><label>Output<input name="r2" inputmode="decimal" required></label>
+<label>Cache write, short<input name="w0" inputmode="decimal"></label><label>Cache write, long<input name="w1" inputmode="decimal"></label>
+<label>Long-context threshold<input name="above" inputmode="numeric" placeholder="e.g. 272000"></label><label>Above: input<input name="l0" inputmode="decimal"></label><label>Above: cache read<input name="l1" inputmode="decimal"></label><label>Above: output<input name="l2" inputmode="decimal"></label><label>Above: write, short<input name="lw0" inputmode="decimal"></label><label>Above: write, long<input name="lw1" inputmode="decimal"></label>
+<label class="wide">Source (price list URL)<input name="source" required></label></div>
+<label class="check"><input type="checkbox" name="fill"> Fill in historical gaps (requires a from date)</label>
+<p class="sub">USD per million tokens. Every rate is a new, immutable price version. Give the cache write in both fields or in neither.</p>
+<div class="actions"><button class="primary">Add rate</button></div></form></article></div>
+<datalist id="modelList"></datalist><datalist id="taskList"></datalist><datalist id="milestoneList"></datalist><datalist id="workList"></datalist><datalist id="chatList"></datalist>
+<div data-view="report"><div class="cards" id="cards"></div>
 <div class="charts"><article id="chartBox"><div class="flex"><h2 id="chartTitle">Tokens over time</h2><select id="metric" aria-label="Chart, share and cross-table measure"><option value="total">Tokens</option><option value="usd">Cost USD</option></select></div><div class="legend"><span data-v="Codex"><i style="background:#665ad9"></i>Codex</span><span data-v="Claude Code"><i style="background:#eb905a"></i>Claude Code</span><span data-v="OpenCode"><i style="background:#07887a"></i>OpenCode</span></div><div class="plotwrap"><div id="yaxis" class="yaxis" aria-hidden="true"></div><div id="plot" class="plot"></div></div><div class="flex sub" id="axis"></div></article>
 <article id="rankBox"><div class="flex"><h2>Share</h2><select id="rankBy" aria-label="Chart split"></select></div><div id="rank"></div></article></div>
 <article id="reportBox"><div class="flex"><h2>Detailed report</h2><div class="xctl">Group by <select id="group" aria-label="Report grouping"></select> Subgroup <select id="sub" aria-label="Report subgrouping"></select><button type="button" id="openAll">Expand all</button><button type="button" id="closeAll">Collapse all</button></div></div>
@@ -55,11 +68,13 @@ section{min-width:0}.cards,.charts{display:grid;gap:14px;margin:17px 0;grid-temp
 <article id="cacheBox" style="margin-top:17px"><div class="flex"><h2>Cache efficiency</h2><div>Group by &nbsp;<select id="cacheBy" aria-label="Cache efficiency grouping"><option value="matrix">Model × category</option><option value="pm">Tool × model</option><option value="chat">Chat</option></select></div></div>
 <div class="scroll"><table><thead id="cacheHead"></thead><tbody id="cacheBody"></tbody></table></div>
 <p class="sub">Cache hits = cache read / total input (new + read + cache write). Rows below 80% are highlighted. The chat view shows the 50 chats with the lowest read share, counted from 100k input tokens. USD / 1M tokens counts only priced calls.</p></article>
-<p class="sub" style="margin-top:16px">To load new data, run "aitrack dashboard" again. The editor ("aitrack edit") lets you edit prices, cards and assignments. The CSV holds the current table. Filters and the view are remembered in this browser and in the page address.</p></section></main>
+<p class="sub" style="margin-top:16px">Run "aitrack" to open the app: this report with the editor for prices, cards and assignments. "Refresh data" there loads new calls. The CSV holds the current table. Filters and the view are remembered in this browser and in the page address.</p></div></section></main>
+<div id="snack" class="snack" role="status" aria-live="polite"><span id="snackText"></span><button type="button" id="snackClose" aria-label="Dismiss">×</button></div>
 <script>
 const EDITOR=null
 const LB=__LB__,LG='__LG__',DICT=__DICT__,LOC=LG==='pl'?'pl-PL':'en-US'
 const _=(s,o)=>{let t=DICT[s]??s;if(o)for(let k in o)t=t.replaceAll('{'+k+'}',o[k]);return t}
+const PRICES=__PRICES__
 const [estimated,original]=__DATA__,cards=__CARDS__,data=[...estimated,...original], $=id=>document.getElementById(id), num=n=>n.toLocaleString(LOC), pct=(a,b)=>b?(a*100/b).toLocaleString(LOC,{maximumFractionDigits:1})+'%':'—'
 const dims={project:_('Project'),milestone:'Milestone',epic:_('Epic'),task:_('Task'),work:_('Category'),chat:_('Chat'),provider:_('Tool'),model:'Model',effort:'Effort',source:_('Assignment')},checks=[], fields=['total','fresh','cache_read','cache_write','output'], compound={matrix:['model','work'],pm:['provider','model']}, KEY='ai-dashboard-state'
 const el=(tag,parent,txt,cls)=>{let x=document.createElement(tag);parent.append(x);if(txt!=null)x.textContent=txt;if(cls)x.className=cls;return x}
@@ -104,7 +119,7 @@ function groups(rows,k){let m=new Map(),c=compound[k]
  return [...m.values()].map(g=>({...g,...sum(g.items)})).sort((a,b)=>k==='day'?a.title.localeCompare(b.title):b.total-a.total)}
 
 // Clicking a legend entry, share item, table row, cell or day toggles the matching filters.
-let saved=null,sort={key:null,dir:-1},report=[],open=new Set(),folded=new Set(),tab='queue'
+let saved=null,sort={key:null,dir:-1},report=[],open=new Set(),folded=new Set(),tab='queue',view='report'
 function bind(node,on,off,act,hints=[_('Click to remove from filters'),_('Click to add to filters')]){
  node.classList.add('pick');node.classList.toggle('on',on);node.classList.toggle('off',off);node.tabIndex=0;node.setAttribute('role','button');node.setAttribute('aria-pressed',on)
  node.title=(node.dataset.hint??=node.title||'')+(node.dataset.hint?'\n':'')+(on?hints[0]:hints[1])
@@ -129,7 +144,7 @@ function setPeriod(){let p=$('period').value;if(p==='custom')return;let d=new Da
  if(p==='yesterday'){d.setDate(d.getDate()-1);$('start').value=$('end').value=iso(d);return}
  let n=+p;$('end').value=n?iso(d):'';d.setDate(d.getDate()-n+1);$('start').value=n?iso(d):''}
 function selected(){let sel={};for(let {k,v,c} of checks)if(c.checked)(sel[k]??=new Set()).add(v);return sel}
-function filtered(a,b,sel){return ($('history').checked?estimated:original).filter(r=>(!a||r.day>=a)&&(!b||r.day<=b)&&Object.entries(sel).every(([k,set])=>[].concat(r[k]).some(v=>set.has(v))))}
+function filtered(a,b,sel,from=$('history').checked?estimated:original){return from.filter(r=>(!a||r.day>=a)&&(!b||r.day<=b)&&Object.entries(sel).every(([k,set])=>[].concat(r[k]).some(v=>set.has(v))))}
 function previous(a,b){if(!a||!b||a>b)return null;let n=Math.round((Date.parse(b)-Date.parse(a))/864e5)+1;return {a:shift(a,-n),b:shift(a,-1),n}}
 function delta(cur,prev){if(cur==null||prev==null)return null;if(!prev)return cur?{t:_('new'),up:true}:null;let d=(cur-prev)*100/prev
  return {t:(d>=0?'▲ +':'▼ ')+d.toLocaleString(LOC,{maximumFractionDigits:Math.abs(d)<10?1:0})+'%',up:d>=0}}
@@ -137,7 +152,7 @@ function delta(cur,prev){if(cur==null||prev==null)return null;if(!prev)return cu
 // State lives in the URL hash first, then in localStorage. Relative periods are recomputed on load.
 const selects=[['rankBy','r'],['group','g'],['sub','u'],['metric','m'],['cacheBy','c'],['xRow','xr'],['xCol','xc'],['xVal','xv'],['period','p']]
 function saveState(){
- let st={v:2,a:$('start').value,b:$('end').value,h:$('history').checked,s:sort,o:[...open].slice(0,300),z:[...folded],t:tab,f:checks.filter(x=>x.c.checked).map(x=>[x.k,x.v])}
+ let st={v:2,a:$('start').value,b:$('end').value,h:$('history').checked,s:sort,o:[...open].slice(0,300),z:[...folded],t:tab,w:view,f:checks.filter(x=>x.c.checked).map(x=>[x.k,x.v])}
  for(let [id,k] of selects)st[k]=$(id).value
  let j=JSON.stringify(st)
  try{localStorage.setItem(KEY,j)}catch{}
@@ -153,12 +168,13 @@ function loadState(){
  if(st.s&&typeof st.s.key==='string')sort={key:st.s.key,dir:st.s.dir===1?1:-1}
  for(let x of Array.isArray(st.o)?st.o:[])if(typeof x==='string')open.add(x)
  for(let x of Array.isArray(st.z)?st.z:[])if(typeof x==='string')folded.add(x)
- if(['queue','price','card','chat'].includes(st.t))tab=st.t
+ if(['queue','card','chat'].includes(st.t))tab=st.t
+ if(EDITOR&&VIEWS[st.w])view=st.w
  for(let [k,v] of Array.isArray(st.f)?st.f:[]){let x=checks.find(y=>y.k===k&&y.v===v);if(x)x.c.checked=true}
 }
 
 // Every panel can be folded from its heading. Folded panels are remembered with the view.
-const panels=[...document.querySelectorAll('section article')]
+const panels=[...document.querySelectorAll('[data-view=report] article')]
 for(let box of panels){let h=box.querySelector('h2'),b=document.createElement('button');b.type='button';b.className='fold';h.prepend(b);b.onclick=()=>{folded.has(box.id)?folded.delete(box.id):folded.add(box.id);fold();saveState()}}
 function fold(){for(let box of panels){let f=folded.has(box.id),b=box.querySelector('.fold');box.classList.toggle('folded',f);b.textContent=f?'▸':'▾';b.setAttribute('aria-expanded',!f);b.title=f?_('Expand section'):_('Collapse section')}}
 
@@ -214,6 +230,7 @@ function draw(){
  let noCard=sum(rows.filter(r=>!r.task.startsWith('task-'))).total,noWork=sum(rows.filter(r=>r.work===LB.unc)).total
  let cov=el('div',cardsBox,null,'card cover');el('small',cov,_('Classification coverage'));el('b',cov,pct(s.total-noCard,s.total));el('small',cov,_('tokens assigned to cards'))
  let links=el('div',cov,null,'links'),x1=el('span',links,_('No card {p}',{p:pct(noCard,s.total)})),x2=el('span',links,_('No category {p}',{p:pct(noWork,s.total)}))
+ if(EDITOR&&noCard){let go=el('button',links,_('Assign'));go.type='button';go.className='caret';go.onclick=()=>showView('cards')}
  pickPairs(x1,checks.filter(x=>x.k==='task'&&!x.v.startsWith('task-')).map(x=>[x.k,x.v]));pickPairs(x2,[['work',LB.unc]])
 
  $('chartTitle').lastChild.textContent=usd()?_('Cost over time'):_('Tokens over time')
@@ -261,22 +278,56 @@ function draw(){
  $('csv').disabled=!rows.length
  $('notice').textContent=!rows.length?(a&&b&&a>b?_('The end date is before the start date.'):_('No data for these filters.')):rows.some(r=>r.incomplete)?_('Some calls have incomplete counters.'):''
  if(window.renderQueue)window.renderQueue(rows,s)
+ if(window.renderCards)window.renderCards(filtered(a,b,sel,estimated))
  saveState()
 }
 
-// Editor mode: only when tracker_server.py serves the page with a per-run token.
-const split=v=>String(v||'').split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean)
+// Editor mode: only when server.py serves the page with a per-run token.
 function showTab(t){tab=t;for(let b of document.querySelectorAll('[data-tab]')){b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-selected',b.dataset.tab===t)}for(let f of document.querySelectorAll('[data-pane]')){let on=f.dataset.pane===t;f.setAttribute('aria-hidden',!on);f.inert=!on}}
-async function api(body){
- let out=$('editOut');out.textContent=_('Working…');out.className='out'
- try{
- let r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Token':EDITOR.token},body:JSON.stringify(body)}),j=await r.json()
- out.textContent=[j.out,j.err].filter(Boolean).join('\n')||(j.ok?_('Done.'):_('Error.'));out.className='out '+(j.ok&&!j.err?'ok':'bad')
- if(j.reload){sessionStorage.setItem('ai-edit-msg',out.textContent);location.reload()}
- return j}catch(e){out.textContent=_('No connection to the editor. Start it again with "aitrack edit".');out.className='out bad'}
+// Every message about running work goes through one snackbar. Errors stay until dismissed.
+let snackTimer=0,busy=false
+function snack(text,kind='ok'){clearTimeout(snackTimer);$('snackText').textContent=text;$('snack').className='snack show '+kind;$('snackClose').hidden=kind==='busy';if(kind==='ok')snackTimer=setTimeout(hideSnack,6000)}
+function hideSnack(){clearTimeout(snackTimer);$('snack').classList.remove('show')}
+$('snackClose').onclick=hideSnack
+async function post(body){
+ try{return await(await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Token':EDITOR.token},body:JSON.stringify(body)})).json()}
+ catch{return {ok:false,lost:true,err:_('No connection to the app. Start it again with "aitrack".')}}
 }
+// The command line prints its usage before the reason, only the reason is useful here.
+const reason=j=>String(j.err||'').split(/error: /).pop().trim()||_('Error.')
+async function working(btn,text,fn){
+ if(busy)return
+ busy=true;document.body.classList.add('busy');btn?.classList.add('spin');snack(text,'busy')
+ try{return await fn()}finally{busy=false;document.body.classList.remove('busy');btn?.classList.remove('spin')}
+}
+function reload(text,kind){try{sessionStorage.setItem('ai-snack',JSON.stringify([text,kind]))}catch{};saveState();location.reload()}
+// Saves all items, then rebuilds the report once. The snackbar names the step that is running.
+const save=(btn,items,done)=>working(btn,_('Saving…'),async()=>{
+ let n=0,errors=[]
+ for(let x of items){
+  if(items.length>1)snack(_('Saving {i} of {n}…',{i:n+errors.length+1,n:items.length}),'busy')
+  let j=await post({...x.body,defer:true})
+  if(j.ok){n++;x.ok?.()}else{errors.push((x.name?x.name+': ':'')+reason(j));if(j.lost)break}
+ }
+ if(!n)return snack(_('Nothing was saved.')+'\n'+errors.join('\n'),'bad')
+ snack(_('Saved. Rebuilding the report…'),'busy')
+ let j=await post({action:'rebuild'})
+ if(!j.ok)return snack(_('Saved, but the report could not be rebuilt.')+'\n'+reason(j),'bad')
+ errors.length?reload(_('Saved {done} of {n}.',{done:n,n:items.length})+'\n'+errors.join('\n'),'bad'):reload(done(n),'ok')
+})
+async function loadTurns(btn,session){
+ let j=await working(btn,_('Loading turns…'),()=>post({action:'turns',session}))
+ if(!j)return null
+ if(!j.ok){snack(reason(j),'bad');return null}
+ return j.turns
+}
+const VIEWS={report:_('Usage overview'),editor:_('Editor'),cards:_('Assign cards'),prices:_('API prices')}
+function showView(v){view=v;$('heading').textContent=VIEWS[v]
+ for(let x of document.querySelectorAll('[data-view]'))x.hidden=x.dataset.view!==v
+ for(let b of document.querySelectorAll('[data-go]')){b.classList.toggle('on',b.dataset.go===v);b.setAttribute('aria-selected',b.dataset.go===v)}
+ document.querySelector('main').classList.toggle('wide',v==='prices');$('csv').classList.toggle('quiet',v!=='report');saveState();scrollTo(0,0)}
 function fillTurns(list){let s=document.querySelector('[data-pane=chat] [name=turn]');s.length=1;for(let t of list)s.add(new Option(t.at.slice(0,16).replace('T',' ')+' · '+t.source+' · '+t.now,t.turn))}
-function edit(k,id){folded.delete('editBox');fold();if(k==='task'){document.querySelector('[data-pane=card] [name=task]').value=id;window.fillCard?.();showTab('card')}else{let f=document.querySelector('[data-pane=chat]');f.session.value=id;window.fillChat?.();showTab('chat');api({action:'turns',session:id}).then(j=>j?.turns&&fillTurns(j.turns))}saveState();$('editBox').scrollIntoView({behavior:'smooth'})}
+async function edit(k,id){showView('editor');if(k==='task'){document.querySelector('[data-pane=card] [name=task]').value=id;window.fillCard?.();showTab('card')}else{let f=document.querySelector('[data-pane=chat]');f.session.value=id;window.fillChat?.();showTab('chat');let list=await loadTurns(null,id);if(list){fillTurns(list);hideSnack()}}saveState()}
 // Weight mixer: chips or search add items, sliders always sum to 100% and rebalance the others.
 const COLORS=['#6156cf','#eb905a','#07887a','#c2417a','#3b82c4','#a3872a','#7a5bd1','#4c9a52']
 function mixer(box,{chips=[],list,placeholder,resolve}){
@@ -315,7 +366,8 @@ function workMix(rows){let m=new Map(),t=0;for(let r of rows){if(r.work===LB.unc
 const HINT=_('Suggested from the current data. Check and save.')
 let mixes={}
 if(EDITOR){
- $('editBox').hidden=false
+ $('nav').hidden=$('appButtons').hidden=false
+ for(let b of document.querySelectorAll('[data-go]'))b.onclick=()=>showView(b.dataset.go)
  let lists={modelList:new Set(data.map(r=>r.model)),milestoneList:new Set(data.map(r=>r.milestone)),workList:new Set(data.map(r=>r.work).filter(w=>w!==LB.unc))}
  for(let [id,set] of Object.entries(lists))for(let v of [...set].sort())$(id).append(new Option(v))
  let tasks=new Map();for(let r of data)for(let [t,n] of [[r.task,r.task_name],[r.epic,r.epic_name]])if(t.startsWith('task-'))tasks.set(t,n)
@@ -333,24 +385,30 @@ if(EDITOR){
  mixes.turn=mixer($('turnMix'),{list:'taskList',placeholder:_('Card (name or ID) or label, e.g. planning'),resolve:v=>cardOf(v)||(c=>c&&{...c,kind:'etykieta'})(category(v))})
  let taskIn=document.querySelector('[data-pane=card] [name=task]'),chatIn=document.querySelector('[data-pane=chat] [name=session]')
  let fillCard=()=>{let c=cardOf(taskIn.value);$('cardName').textContent=c?c.label+' · '+(cards[c.k]?.status||_('no status')):'';if(c){taskIn.value=c.k;mixes.card.set(workMix(estimated.filter(r=>r.task===c.k)),HINT)}}
+ let fillCardId=()=>{let c=cardOf(taskIn.value);if(c)taskIn.value=c.k}
  let fillChat=()=>{let id=chatIn.value.trim();if(chats.has(id))mixes.chat.set(workMix(estimated.filter(r=>r.chat===id)),HINT)}
  taskIn.onchange=fillCard;chatIn.onchange=fillChat;window.fillCard=fillCard;window.fillChat=fillChat
  for(let b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{showTab(b.dataset.tab);saveState()}
- let [price,card,chat]=['price','card','chat'].map(t=>document.querySelector(`[data-pane=${t}]`))
- price.onsubmit=e=>{e.preventDefault();let f=price.elements,v=n=>f[n].value.trim()
- api({action:'prices_add',model:v('model'),since:v('since'),source:v('source'),rates:[v('r0'),v('r1'),v('r2')],writes:[v('w0'),v('w1')],above:v('above'),long:[v('l0'),v('l1'),v('l2')],long_writes:[v('lw0'),v('lw1')],fill_missing:f.fill.checked})}
- card.onsubmit=e=>{e.preventDefault();let f=card.elements;api({action:'tag',target:'task',task:f.task.value.trim(),milestone:f.milestone.value.trim(),work:mixes.card.value().map(x=>x.k+'='+x.w),clear:f.clear.checked})}
- chat.onsubmit=e=>{e.preventDefault();let f=chat.elements;api({action:'tag',target:'session',session:f.session.value.trim(),turn:f.turn.value,milestone:f.milestone.value.trim(),work:mixes.chat.value().map(x=>x.k+'='+x.w),clear:f.clear.checked})}
- for(let b of document.querySelectorAll('[data-run]'))b.onclick=async()=>{let f=chat.elements,act=b.dataset.run
- if(act==='turns'){let j=await api({action:'turns',session:f.session.value.trim()});if(j?.turns){fillTurns(j.turns);$('editOut').textContent=_('Turns loaded: {n}',{n:j.turns.length})}}
- else if(act==='assign')api({action:'assign',session:f.session.value.trim(),turn:f.turn.value,tasks:mixes.turn.value().filter(x=>x.kind==='karta').map(x=>x.k+'='+x.w),categories:mixes.turn.value().filter(x=>x.kind!=='karta').map(x=>x.k+'='+x.w)})
- else api({action:act})}
- $('rebuild').onclick=()=>api({action:'rebuild'})
- $('stop').onclick=async()=>{await api({action:'stop'});$('editBox').querySelectorAll('button,input,select').forEach(x=>x.disabled=true)}
+ let price=$('priceForm'),[card,chat]=['card','chat'].map(t=>document.querySelector(`[data-pane=${t}]`))
+ price.onsubmit=e=>{e.preventDefault();let f=price.elements,v=n=>f[n].value.trim(),model=v('model')
+ save(e.submitter,[{body:{action:'prices_add',model:v('model'),since:v('since'),source:v('source'),rates:[v('r0'),v('r1'),v('r2')],writes:[v('w0'),v('w1')],above:v('above'),long:[v('l0'),v('l1'),v('l2')],long_writes:[v('lw0'),v('lw1')],fill_missing:f.fill.checked}}],()=>_('Rate added: {name}.',{name:model}))}
+ card.onsubmit=e=>{e.preventDefault();let f=card.elements,label=cardOf(f.task.value)?.label;if(!label)return snack(_('No single card matches "{name}". Pick one from the list.',{name:f.task.value.trim()}),'bad');fillCardId();save(e.submitter,[{body:{action:'tag',target:'task',task:f.task.value.trim(),milestone:f.milestone.value.trim(),work:mixes.card.value().map(x=>x.k+'='+x.w),clear:f.clear.checked}}],()=>_('Card tag saved: {name}.',{name:label}))}
+ chat.onsubmit=e=>{e.preventDefault();let f=chat.elements,turn=f.turn.value;save(e.submitter,[{body:{action:'tag',target:'session',session:f.session.value.trim(),turn:f.turn.value,milestone:f.milestone.value.trim(),work:mixes.chat.value().map(x=>x.k+'='+x.w),clear:f.clear.checked}}],()=>turn?_('Turn tag saved.'):_('Chat tag saved.'))}
+ for(let b of document.querySelectorAll('[data-run]'))b.onclick=async()=>{let f=chat.elements,session=f.session.value.trim()
+ if(!session)return f.session.reportValidity()
+ if(b.dataset.run==='turns'){let list=await loadTurns(b,session);if(list){fillTurns(list);snack(_('Turns loaded: {n}',{n:list.length}))}return}
+ if(!f.turn.value)return snack(_('Choose a turn first. "Load turns" fills the list.'),'bad')
+ let mix=mixes.turn.value(),part=card=>mix.filter(x=>(x.kind==='karta')===card).map(x=>x.k+'='+x.w)
+ save(b,[{body:{action:'assign',session,turn:f.turn.value,tasks:part(true),categories:part(false)}}],()=>_('Turn cards saved.'))}
+ $('rebuild').onclick=e=>working(e.currentTarget,_('Refreshing data…'),async()=>{let j=await post({action:'rebuild'});j.ok?reload(_('Data refreshed.'),'ok'):snack(reason(j),'bad')})
+ $('stop').onclick=e=>working(e.currentTarget,_('Closing…'),async()=>{let j=await post({action:'stop'});if(!j.ok)return snack(reason(j),'bad')
+  snack(j.out,'busy');$('snack').classList.replace('busy','done');document.querySelectorAll('header button,main button,main input,main select').forEach(x=>x.disabled=true)})
 
  // Queue: unclassified cards and card-less chats in the current view, largest first.
  const KW=(__KW__).map(([p,c])=>[new RegExp(p,'i'),c])
- const ready=new Map(),skipKey='ai-queue-skip'
+ // Choices not saved yet survive the reload after another save.
+ const stored=key=>{let m=new Map();try{m=new Map(JSON.parse(sessionStorage.getItem(key)||'[]'))}catch{}return {m,keep:()=>{try{sessionStorage.setItem(key,JSON.stringify([...m]))}catch{}}}}
+ const {m:ready,keep:keepReady}=stored('ai-queue-ready'),skipKey='ai-queue-skip'
  let skipped=new Set(),qOpen=null,qLimit=25,qMixer=null
  try{skipped=new Set(JSON.parse(localStorage.getItem(skipKey)||'[]'))}catch{}
  const keepSkips=()=>{try{localStorage.setItem(skipKey,JSON.stringify([...skipped]))}catch{}}
@@ -373,6 +431,7 @@ if(EDITOR){
  const short=r=>{let c=chats.get(r.chat),n=[...c.names];return [c.day,r.provider,...n.slice(0,2),n.length>2?_('+{n} cards',{n:n.length-2}):'',n.length?'':r.chat.replace(/^(claude|opencode):/,'').slice(0,13)].filter(Boolean).join(' · ')}
  const mixText=w=>w.map(x=>x.replace('=',' ')+'%').join(', ')
  window.renderQueue=(rows,s)=>{
+  keepReady()
   let un=rows.filter(r=>r.work===LB.unc),U=sum(un).total,T=s.total,m=new Map()
   for(let r of un){let card=r.task.startsWith('task-'),key=(card?'task:':'chat:')+(card?r.task:r.chat)
    if(!m.has(key))m.set(key,{key,kind:card?'task':'chat',id:card?r.task:r.chat,title:card?r.task_name:short(r),full:card?r.task_name:name(r,'chat'),rows:[]});m.get(key).rows.push(r)}
@@ -406,18 +465,139 @@ if(EDITOR){
  }
  $('qMore').onclick=()=>{qLimit+=25;draw()}
  $('qSkipped').onchange=draw
- $('qSave').onclick=async()=>{
-  let out=$('editOut'),list=[...ready.values()],done=0,errors=[];$('qSave').disabled=true
-  for(let x of list){out.textContent=_('Saving {i} of {n}…',{i:done+1,n:list.length});out.className='out'
-   try{let r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Token':EDITOR.token},body:JSON.stringify({action:'tag',target:x.kind==='task'?'task':'session',[x.kind==='task'?'task':'session']:x.id,work:x.work,defer:true})}),j=await r.json()
-    if(j.ok){done++;ready.delete([...ready].find(([,v])=>v===x)[0])}else errors.push(x.id+': '+(j.err||_('error')))}catch(e){errors.push(x.id+': '+_('no connection'));break}}
-  if(errors.length){out.textContent=_('Saved {done} of {n}.',{done,n:list.length})+'\n'+errors.join('\n');out.className='out bad';$('qSave').disabled=!ready.size;return}
-  out.textContent=_('Rebuilding the report…')
-  try{let r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Token':EDITOR.token},body:JSON.stringify({action:'rebuild'})}),j=await r.json()
-   if(!j.ok){out.textContent=_('Saved {n} items, but the report could not be rebuilt.',{n:done})+'\n'+(j.err||'');out.className='out bad';return}}catch(e){out.textContent=_('Saved {n} items. No connection while rebuilding.',{n:done});out.className='out bad';return}
-  sessionStorage.setItem('ai-edit-msg',_('Saved from the queue: {n}.',{n:items_(done)}));location.reload()
+ $('qSave').onclick=e=>save(e.currentTarget,[...ready].map(([key,x])=>({name:x.id,ok:()=>{ready.delete(key);keepReady()},
+  body:{action:'tag',target:x.kind==='task'?'task':'session',[x.kind==='task'?'task':'session']:x.id,work:x.work}})),n=>_('Saved from the queue: {n}.',{n:items_(n)}))
+
+ // Assign cards: chats with card-less turns. A choice is only a draft until it is saved.
+ const isCard=r=>r.task.startsWith('task-'),{m:picks,keep:keepPicks}=stored('ai-card-picks'),cSkipKey='ai-card-skip'
+ let cSkip=new Set(),cSel=new Set(),cOpen=null,cLimit=25,cTurns=new Map(),cRows=[]
+ try{cSkip=new Set(JSON.parse(localStorage.getItem(cSkipKey)||'[]'))}catch{}
+ const cName=t=>tasks.get(t)||t,add=(m,k,n)=>m.set(k,(m.get(k)||0)+n),chatCards=new Map(),projectCards=new Map()
+ for(let r of estimated)if(isCard(r)){
+  if(!chatCards.has(r.chat))chatCards.set(r.chat,new Map());add(chatCards.get(r.chat),r.task,r.total)
+  for(let p of r.project)if(p!==LB.noProject){if(!projectCards.has(p))projectCards.set(p,new Map());let m=projectCards.get(p);if(!m.has(r.task))m.set(r.task,{days:new Set(),total:0});let x=m.get(r.task);x.days.add(r.day);x.total+=r.total}}
+ const ownCards=id=>[...(chatCards.get(id)||[])].sort((a,b)=>b[1]-a[1]).map(x=>x[0])
+ function cardHints(it){
+  let own=ownCards(it.id).slice(0,4),days=new Set(it.rows.map(r=>r.day)),other=new Map()
+  for(let p of new Set(it.rows.flatMap(r=>r.project)))for(let [t,x] of projectCards.get(p)||[])if(!own.includes(t)&&[...x.days].some(d=>days.has(d)))other.set(t,x.total)
+  return [...own.map(k=>[k,_('Other turns of this chat have this card')]),...[...other].sort((a,b)=>b[1]-a[1]).slice(0,Math.max(0,4-own.length)).map(([k])=>[k,_('Same project on the same days')])]
  }
- let msg=sessionStorage.getItem('ai-edit-msg');if(msg){sessionStorage.removeItem('ai-edit-msg');$('editOut').textContent=msg;$('editOut').className='out ok'}
+ const cRedraw=()=>{let y=$('cList').scrollTop;window.renderCards(cRows);$('cList').scrollTop=y}
+ function choose(id,task){let old=picks.get(id);task&&task!==old?.task?picks.set(id,{task,turns:old?.turns||null}):picks.delete(id);cRedraw()}
+ function cardInput(inp,fn){inp.onchange=()=>{let c=cardOf(inp.value);inp.classList.toggle('bad',!c&&!!inp.value.trim());if(c){inp.value='';fn(c.k)}else if(inp.value.trim())snack(_('No single card matches "{name}". Pick one from the list.',{name:inp.value.trim()}),'bad')}
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.onchange()}}}
+ async function openTurns(btn,id){
+  if(cOpen===id){cOpen=null;return cRedraw()}
+  if(!cTurns.has(id)){let list=await loadTurns(btn,id);if(!list)return;hideSnack();cTurns.set(id,list.filter(t=>!t.card&&t.turn!=='unknown'))}
+  cOpen=id;cRedraw()
+ }
+ function turnList(box,id){
+  let list=cTurns.get(id),pick=picks.get(id),chosen=new Set(pick?.turns||list.map(t=>t.turn)),wrap=el('div',box,null,'qturns')
+  if(!pick)el('p',wrap,_('Choose a card above to pick its turns.'),'mixempty')
+  for(let t of list){let l=el('label',wrap),c=el('input',l);c.type='checkbox';c.checked=chosen.has(t.turn);c.disabled=!pick
+   let at=new Date(t.at);el('span',l,iso(at)+' '+at.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})+' · '+_('{n} tokens',{n:num(t.total)}))
+   c.onchange=()=>{c.checked?chosen.add(t.turn):chosen.delete(t.turn);if(!chosen.size){chosen.add(t.turn);c.checked=true}
+    picks.set(id,{...pick,turns:chosen.size===list.length?null:[...chosen]});cRedraw()}}
+ }
+ function manualList(list){
+  let m=new Map();for(let r of cRows)if(isCard(r)&&r.source.startsWith('manual')){let k=JSON.stringify([r.chat,r.task]);if(!m.has(k))m.set(k,{r,total:0});m.get(k).total+=r.total}
+  if(!m.size)el('p',list,_('No cards assigned by hand in this view.'),'mixempty')
+  for(let {r,total} of [...m.values()].sort((a,b)=>b.total-a.total)){
+   let row=el('div',el('div',list,null,'qitem'),null,'qrow');row.style.cursor='default';el('b',row,cName(r.task),'qtitle');el('small',row,short(r),'qctx');let nums=el('div',row,null,'qnums');el('small',nums,_('{n} tokens',{n:num(total)}))
+   let b=el('button',nums,_('Undo'));b.type='button';b.onclick=()=>save(b,[{body:{action:'unassign_card',session:r.chat,task:r.task}}],()=>_('Card removed from the chat: {name}.',{name:cName(r.task)}))}
+ }
+ window.renderCards=rows=>{
+  cRows=rows;keepPicks()
+  let bare=rows.filter(r=>!isCard(r)),T=sum(rows).total,U=sum(bare).total,m=new Map()
+  for(let r of bare){if(!m.has(r.chat))m.set(r.chat,{id:r.chat,rows:[]});m.get(r.chat).rows.push(r)}
+  let items=[...m.values()].map(it=>({...it,...sum(it.rows)})).sort((a,b)=>b.total-a.total),R=items.filter(it=>picks.has(it.id)&&!picks.get(it.id).turns).reduce((a,it)=>a+it.total,0)
+  let visible=items.filter(it=>$('cSkipped').checked||!cSkip.has(it.id)),shown=visible.slice(0,cLimit),auto=visible.filter(it=>!picks.has(it.id)&&!cSkip.has(it.id)&&ownCards(it.id).length===1)
+  for(let id of cSel)if(!m.has(id))cSel.delete(id)
+  $('cDone').style.width=(T?100*(T-U)/T:0)+'%';$('cReady').style.width=(T?100*R/T:0)+'%'
+  $('cText').textContent=_('With a card {p}',{p:pct(T-U,T)})+(R?' · '+_('after saving {p}',{p:pct(T-U+R,T)}):'')+' · '+_('chats without a full set of cards: {n}',{n:items.length})
+  $('cSave').textContent=_('Save cards ({n})',{n:picks.size});$('cSave').disabled=!picks.size
+  $('cAuto').textContent=_('Take the only card of the chat ({n})',{n:auto.length});$('cAuto').disabled=!auto.length;$('cAuto').title=_('Chats where all turns with a card point to one card. Nothing is saved until you press Save.')
+  $('cAuto').onclick=()=>{for(let it of auto)picks.set(it.id,{task:ownCards(it.id)[0],turns:null});cRedraw()}
+  $('cSet').textContent=_('Set for selected ({n})',{n:cSel.size});$('cSet').disabled=!cSel.size
+  $('cAll').checked=shown.length>0&&shown.every(it=>cSel.has(it.id));$('cAll').onchange=()=>{for(let it of shown)$('cAll').checked?cSel.add(it.id):cSel.delete(it.id);cRedraw()}
+  let list=$('cList');list.replaceChildren();$('cMore').hidden=true
+  if($('cManual').checked)return manualList(list)
+  if(!tasks.size)return el('p',list,_('No task cards found. Set the card folder under [tasks] in config.toml and refresh the data.'),'mixempty')
+  if(!visible.length)el('p',list,items.length?_('Only skipped items remain.'):_('Every turn in this view has a card.'),'mixempty')
+  for(let it of shown){
+   let pick=picks.get(it.id),box=el('div',list,null,'qitem'+(pick?' ready':'')+(cSkip.has(it.id)?' skipped':'')),row=el('div',box,null,'qrow');row.style.cursor='default'
+   let head=el('label',row,null,'qtitle'),c=el('input',head);c.type='checkbox';c.checked=cSel.has(it.id);c.onchange=()=>{c.checked?cSel.add(it.id):cSel.delete(it.id);cRedraw()};el('b',head,short(it.rows[0])).title=name(it.rows[0],'chat')
+   el('small',row,context(it),'qctx');let nums=el('div',row,null,'qnums');el('b',nums,pct(it.total,U));el('small',nums,_('{n} tok. · {m}',{n:num(it.total),m:money(it)}))
+   let line=el('div',box,null,'qpick'),hints=cardHints(it);if(pick&&!hints.some(([k])=>k===pick.task))hints.unshift([pick.task,_('Chosen card')])
+   for(let [k,why] of hints){let on=pick?.task===k,b=el('button',line,(on?'✓ ':'')+cName(k),'chip'+(on?' on':''));b.type='button';b.title=why;b.setAttribute('aria-pressed',on);b.onclick=()=>choose(it.id,k)}
+   let inp=el('input',line);inp.type='text';inp.setAttribute('list','taskList');inp.placeholder=_('Another card (name or ID)');inp.setAttribute('aria-label',inp.placeholder);cardInput(inp,k=>choose(it.id,k))
+   let t=el('button',line,pick?.turns?_('Turns: {n}',{n:pick.turns.length}):_('Choose turns…'),'gap');t.type='button';t.setAttribute('aria-expanded',cOpen===it.id);t.onclick=()=>openTurns(t,it.id)
+   let k=el('button',line,cSkip.has(it.id)?_('Restore'):_('Skip'));k.type='button';k.onclick=()=>{cSkip.has(it.id)?cSkip.delete(it.id):(cSkip.add(it.id),picks.delete(it.id));try{localStorage.setItem(cSkipKey,JSON.stringify([...cSkip]))}catch{};cRedraw()}
+   if(cOpen===it.id&&cTurns.has(it.id))turnList(box,it.id)
+  }
+  $('cMore').hidden=visible.length<=cLimit;$('cMore').textContent=_('Show more ({n})',{n:visible.length-cLimit})
+ }
+ $('cMore').onclick=()=>{cLimit+=25;cRedraw()}
+ $('cSkipped').onchange=$('cManual').onchange=cRedraw
+ cardInput($('cBulk'),k=>{if(!cSel.size)return snack(_('Select chats on the list first.'),'bad');for(let id of cSel)picks.set(id,{task:k,turns:null});cSel.clear();cRedraw()})
+ $('cSet').onclick=()=>$('cBulk').value.trim()?$('cBulk').onchange():$('cBulk').focus()
+ $('cSave').onclick=e=>save(e.currentTarget,[...picks].map(([id,x])=>({name:id,ok:()=>{picks.delete(id);keepPicks()},body:{action:'assign_card',session:id,task:x.task,turns:x.turns||[]}})),n=>_('Cards saved. Chats: {n}.',{n}))
+
+ // Price table: one row per model with its current price, older versions on request.
+ let pSort={key:'mix',dir:1}
+ const use=new Map(),gaps=new Set(),all=sum(estimated);for(let r of estimated){add(use,r.model,r.total);if(r.unpriced)gaps.add(r.model)}
+ const rate=v=>v==null?null:+v,usdRate=v=>v==null?'—':v.toLocaleString(LOC,{minimumFractionDigits:2,maximumFractionDigits:4})
+ const priceRows=[],byModel=new Map();for(let p of PRICES){if(!byModel.has(p.model))byModel.set(p.model,[]);byModel.get(p.model).push(p)}
+ for(let [model,list] of byModel){let now=list.filter(p=>!p.since||Date.parse(p.since)<=Date.now()).at(-1)
+  for(let p of list){let [inp,read,out]=p.rates.map(rate),[w0,w1]=(p.writes||[]).map(rate),[li,lr,lo]=(p.long||[]).map(rate),[lw0,lw1]=(p.long_writes||[]).map(rate)
+   priceRows.push({p,model,old:p!==now,inp,read,out,w0,w1,long:{inp:li,read:lr,out:lo,w0:lw0,w1:lw1},used:use.get(model)||0,since:p.since||'',source:p.source,
+    mix:all.total?(all.fresh*inp+all.cache_read*read+all.cache_write*(w0??inp)+all.output*out)/all.total:null})}}
+ for(let [model,n] of use)if(gaps.has(model)&&!byModel.has(model))priceRows.push({model,none:true,used:n,long:{},since:'',source:''})
+ function newVersion(r){let f=price.elements,p=r.p||{rates:[]},put=(names,values)=>names.forEach((n,i)=>f[n].value=values?.[i]??'')
+  put(['model','since','source','above'],[r.model,'',p.source,p.above]);put(['r0','r1','r2'],p.rates);put(['w0','w1'],p.writes);put(['l0','l1','l2'],p.long);put(['lw0','lw1'],p.long_writes);f.fill.checked=false
+  if(r.none){let day=estimated.filter(x=>x.model===r.model).map(x=>x.day).sort()[0];f.since.value=new Date(day+'T00:00:00').toISOString().replace('.000Z','Z');f.fill.checked=true}  // price the usage so far too
+  fillCopy()
+  price.scrollIntoView({behavior:'smooth',block:'center'});f.r0.focus({preventScroll:true})}
+ // Models with the most similar name come first: a new version often keeps the rates of the previous one.
+ const current=new Map(priceRows.filter(r=>r.p&&!r.old&&r.inp!=null).map(r=>[r.model,r.p]))
+ function fillCopy(){
+  let target=price.elements.model.value.trim(),box=$('pCopy'),old=box.value,like=m=>{let i=0;while(i<target.length&&m[i]===target[i])i++;return i}
+  box.replaceChildren(new Option(_('Copy rates from…'),''))
+  for(let m of [...current.keys()].filter(m=>m!==target).sort((a,b)=>like(b)-like(a)||a.localeCompare(b)))box.add(new Option(m+' ('+current.get(m).rates.map(v=>usdRate(+v)).join(' / ')+')',m))
+  box.value=current.has(old)&&old!==target?old:''
+ }
+ $('pCopyGo').onclick=()=>{
+  let from=$('pCopy').value,p=current.get(from),f=price.elements;if(!p)return snack(_('Choose the model to copy from first.'),'bad')
+  let put=(names,values)=>names.forEach((n,i)=>f[n].value=values?.[i]??'')
+  put(['r0','r1','r2'],p.rates);put(['w0','w1'],p.writes);put(['above'],[p.above]);put(['l0','l1','l2'],p.long);put(['lw0','lw1'],p.long_writes)
+  f.source.value=(p.source.replace(/ \(= .*\)$/,'')+' (= '+from+')').slice(-500)
+  snack(_('Rates copied from {name}. Check them and add the rate.',{name:from}))
+ }
+ price.elements.model.oninput=fillCopy
+ fillCopy()
+ function renderPrices(){
+  let q=$('pSearch').value.trim().toLowerCase(),rows=priceRows.filter(r=>(!q||r.model.toLowerCase().includes(q))&&(!$('pUsed').checked||r.used)&&($('pOld').checked||!r.old))
+  let cols=[['model','Model'],['inp',_('Input')],['read',_('Cache read')],['w0',_('Cache write, short')],['w1',_('Cache write, long')],['out',_('Output')],['mix',_('My mix')],['used',_('Tokens used')],['since',_('Valid from')],['source',_('Source')]],rates=['inp','read','w0','w1','out','mix']
+  let low={};for(let k of rates)low[k]=Math.min(...rows.filter(r=>!r.old&&r[k]!=null).map(r=>r[k]))
+  rows.sort((x,y)=>{let a=x[pSort.key],b=y[pSort.key];if(a==null||b==null)return (a==null)-(b==null);return ((typeof a==='string'?a.localeCompare(b,LOC):a-b)*pSort.dir)||x.model.localeCompare(y.model)||x.since.localeCompare(y.since)})
+  $('pHead').replaceChildren();$('pBody').replaceChildren();let h=el('tr',$('pHead'))
+  for(let [k,t] of cols){let on=pSort.key===k,th=el('th',h,t+(on?(pSort.dir>0?' ▲':' ▼'):''),'sortable');th.tabIndex=0;th.title=_('Sort');th.setAttribute('aria-sort',on?(pSort.dir>0?'ascending':'descending'):'none')
+   th.onclick=th.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();pSort={key:k,dir:on?-pSort.dir:k==='used'?-1:1};renderPrices()}}
+  for(let r of rows){let tr=el('tr',$('pBody'),null,r.none?'warn':r.old?'old':'')
+   for(let [k] of cols){let td=el('td',tr)
+    if(k==='model'){td.textContent=r.model;let b=el('button',td,'✎','caret');b.type='button';b.title=r.none?_('Add a price'):_('Add a new version of this price');b.setAttribute('aria-label',b.title);b.onclick=()=>newVersion(r)
+     if(r.none)el('small',td,_('No price, usage is not valued'));else if(r.old)el('small',td,Date.parse(r.p.since)>Date.now()?_('Future version'):_('Older version'));else if(gaps.has(r.model))el('small',td,_('Part of the usage has no price'))}
+    else if(rates.includes(k)){td.textContent=usdRate(r[k]);if(!r.old&&r[k]!=null&&r[k]===low[k])td.className='low';if(r.long[k]!=null)el('small',td,_('>{n}: {v}',{n:num(r.p.above),v:usdRate(r.long[k])}))}
+    else if(k==='used')td.textContent=r.used?num(r.used):'—'
+    else if(k==='since')td.textContent=r.none?'—':r.since?iso(new Date(r.since)):_('from the start')
+    else if(/^https:\/\//.test(r.source)){let a=el('a',td),[url,...rest]=r.source.split(' ');try{a.textContent=new URL(url).hostname}catch{a.textContent=url};a.href=url;if(rest.length)el('small',td,rest.join(' '));a.target='_blank';a.rel='noopener noreferrer';a.title=r.source}
+    else td.textContent=r.source||'—'}}
+  if(!rows.length)el('td',el('tr',$('pBody')),_('No models match.')).colSpan=cols.length
+ }
+ $('pSearch').oninput=$('pUsed').onchange=$('pOld').onchange=renderPrices
+ renderPrices()
+ let msg=null;try{msg=JSON.parse(sessionStorage.getItem('ai-snack'));sessionStorage.removeItem('ai-snack')}catch{}
+ if(msg)snack(...msg)
 }
 $('period').onchange=()=>{saved=null;setPeriod();draw()}
 $('start').onchange=$('end').onchange=()=>{saved=null;$('period').value='custom';draw()}
@@ -432,4 +612,5 @@ loadState()
 fold()
 showTab(tab)
 draw()
+showView(view)
 </script></html>

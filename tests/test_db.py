@@ -45,6 +45,14 @@ class Schema(Sandbox, TestCase):
 
 
 class Catalog(Sandbox, TestCase):
+    def test_price_table_data(self):
+        with closing(db.connect()) as conn:
+            conn.execute("INSERT INTO price_versions VALUES('m','0001-01-01','mine','1','0.1','5',100,'2','0.2','9')")
+            conn.execute("INSERT INTO write_rates VALUES('m','0001-01-01','1.25','2')")
+            row, = [r for r in rates.versions(conn) if r["model"] == "m"]
+        self.assertEqual(row, {"model": "m", "since": None, "source": "mine", "rates": ["1", "0.1", "5"], "writes": ["1.25", "2"],
+                               "above": 100, "long": ["2", "0.2", "9"], "long_writes": None})
+
     def test_update_never_reprices_history(self):
         with closing(db.connect()) as conn:
             for table in ("price_versions", "write_rates", "long_write_rates"):

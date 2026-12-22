@@ -1,5 +1,7 @@
 """Independent milestone and work dimensions for Codex and Claude Code."""
 import json
+import ntpath
+import posixpath
 import re
 from collections import defaultdict
 from datetime import date,datetime,timedelta,timezone
@@ -157,15 +159,38 @@ def bound(day):
     return datetime.combine(day,datetime.min.time()).astimezone(timezone.utc).isoformat()
 
 
-def release(projects,day):
+def directory_project(cwd, roots):
+    if not cwd or not roots:
+        return None
+    path = posixpath if cwd.startswith("/") else ntpath
+    if not path.isabs(cwd):
+        return None
+    current = path.normcase(path.normpath(cwd))
+    while True:
+        if current in roots:
+            return roots[current]
+        parent = path.dirname(current)
+        if parent == current:
+            return None
+        current = parent
+
+
+def release(projects,day,phases=None):
     # Release phases come from config.toml [releases]: project -> [[from local date, name], ...].
-    phases=config.load()["releases"]
+    if phases is None:
+        phases=config.load()["releases"]
     return next((name for p in projects for start,name in reversed(phases.get(p,[])) if start<=day),labels.no_milestone())
 
 
 def breakdown(db,args,detail=False,include_history=True):
     if args.start and args.end and args.end<args.start:
         raise ValueError("Date range reversed")
+    cfg=config.load()
+    roots={}
+    for folder,name in cfg.get("project_paths",{}).items():
+        path=posixpath if folder.startswith("/") else ntpath
+        if path.isabs(folder) and isinstance(name,str) and name.strip():
+            roots[path.normcase(path.normpath(folder))]=name.strip()
     projects={}
     tree=parents(projects)
     history={}
@@ -181,7 +206,7 @@ def breakdown(db,args,detail=False,include_history=True):
         from . import rates
         book=rates.Book(db)
     overrides={(s,t,l):p for s,t,l,p in db.execute("SELECT * FROM tracked_projects")}
-    roots=set(tree.values())
+    epic_roots=set(tree.values())
     tags={k:(ms,json.loads(w) if w else None) for k,ms,w in db.execute("SELECT * FROM work_tags")}
     names=alloc.task_names()
     where,params=[],[]
@@ -191,14 +216,16 @@ def breakdown(db,args,detail=False,include_history=True):
         if value is not None:
             where.append(cond)
             params.append(value)
-    tier="cache_1h" if any(r[1]=="cache_1h" for r in db.execute("PRAGMA table_info(requests)")) else "NULL"
+    columns={r[1] for r in db.execute("PRAGMA table_info(requests)")}
+    tier="cache_1h" if "cache_1h" in columns else "NULL"
+    directory="cwd" if "cwd" in columns else "NULL"
     sql="""SELECT session_id,turn_id,model,effort,input_tokens,cached_input_tokens,
-        cache_write_input_tokens,output_tokens,at,"""+tier+",rowid FROM requests"
+        cache_write_input_tokens,output_tokens,at,"""+tier+",rowid,"+directory+" FROM requests"
     if where:
         sql+=" WHERE "+" AND ".join(where)
     groups=defaultdict(lambda:[0]*7)
     cache={}
-    for sid,tid,model,eff,inp,read,write,out,at,hour,rid in db.execute(sql,params):
+    for sid,tid,model,eff,inp,read,write,out,at,hour,rid,cwd in db.execute(sql,params):
         if (sid,tid) not in cache:
             cache[sid,tid]=alloc.get(db,sid,tid,history=include_history)
         entries=cache[sid,tid]
@@ -214,16 +241,21 @@ def breakdown(db,args,detail=False,include_history=True):
             chain=[label]
             while chain[-1] in tree and tree[chain[-1]] not in chain:
                 chain.append(tree[chain[-1]])
-            rules=[tags.get(k,(None,None)) for k in [scope(sid,tid),json.dumps([sid,tid,label]),*chain,scope(sid)]]
-            epic=chain[-1] if chain[-1] in roots else labels.no_epic()
+            # A card added by hand keeps the category and project the turn had while it was card-less.
+            bare=(sid,tid,alloc.DEFAULT) if source=="manual" and alloc.TASK.fullmatch(label) else None
+            rules=[tags.get(k,(None,None)) for k in [scope(sid,tid),json.dumps([sid,tid,label]),
+                   *([json.dumps(bare)] if bare else []),*chain,scope(sid)]]
+            epic=chain[-1] if chain[-1] in epic_roots else labels.no_epic()
             default=label[9:] if label.startswith("category:") and label!=alloc.DEFAULT else labels.unclassified()
-            guessed_project,guessed_work=history.get((sid,tid,label),(None,None))
+            guessed_project,guessed_work=history.get((sid,tid,label)) or history.get(bare,(None,None))
+            if bare in overrides:
+                guessed_project=overrides[bare]
             if source=="manual" and not alloc.TASK.fullmatch(label):
                 guessed_project=guessed_work=None
-            pr=next((projects[k] for k in chain if projects.get(k)),[guessed_project or oc_projects.get((sid,tid)) or labels.no_project()])
+            pr=next((projects[k] for k in chain if projects.get(k)),[guessed_project or oc_projects.get((sid,tid)) or directory_project(cwd,roots) or labels.no_project()])
             if (sid,tid,label) in overrides:
                 pr=[overrides[sid,tid,label]]
-            ms=next((m for m,w in rules if m),release(pr,day))
+            ms=next((m for m,w in rules if m),release(pr,day,cfg["releases"]))
             if args.milestone and args.milestone.casefold() not in (ms.casefold(),names.get(ms,"").casefold()):
                 continue
             mix=next((w for m,w in rules if w),None)

@@ -14,10 +14,11 @@ AITrack is a local counter of tokens and API-cost equivalent for Codex, Claude C
 - `paths.py`, `config.py`, `brain.py`: file locations, `config.toml`, optional task cards. No other layer hardcodes paths.
 - `db.py`: connection and migrations (`PRAGMA user_version`, a copy in `backups/` before a migration).
 - `core.py`: the Codex hook handler and text reports.
+- `codex.py`: recovers calls the Codex hook missed from session logs, only from the date the user set; matches hook rows by session, turn and counters.
 - `claude.py`, `opencode.py`: importers from local logs and the OpenCode database (counters only).
 - `rates.py` + `data/prices.json`: the price list versioned in time and the catalogue shipped with the package.
 - `allocations.py`, `work.py`: splitting turns into cards, categories, projects and milestones (`breakdown`).
-- `dashboard.py` + `data/panel.html`: report build. The template is filled in for `__DATA__`, `__CARDS__`, `__DATE__`, `__KW__`, `__LB__`, `__LG__`, `__DICT__`.
+- `dashboard.py` + `data/panel.html`: report build. The template is filled in for `__DATA__`, `__CARDS__`, `__DATE__`, `__KW__`, `__LB__`, `__LG__`, `__DICT__`, `__PRICES__`. The app shows the views `report`, `editor`, `cards` and `prices` (`data-view`), the static file only the report.
 - `server.py`: the editor. Validates requests and calls the CLI as a subprocess with an argument list.
 - `install.py`, `doctor.py`, `transfer.py`, `demo.py`: hook setup, diagnostics, export/import, demo data.
 - `i18n.py`, `labels.py` + `data/locales/pl.json`: localisation (see below).
@@ -70,7 +71,7 @@ $env:PYTHONPATH = "src"; python -X utf8 -m unittest discover -s tests
 - **A new model in the price catalogue.** Add a row to `data/prices.json` (`model`, `since`, `source`, `rates` [input, cache read, output], optionally `above`/`long`, `writes`, `long_writes`). `since` is the effective date, not the date added. Do not edit existing rows, add a new version. The test in `tests/test_db.py::Catalog` guards against repricing history.
 - **A new data source (another AI tool).** A module in the style of `claude.py`: reads counters only, writes to `requests` with a prefix in `session_id` (`claude:`, `opencode:`), is idempotent (unique message ID). Add it to `[sources]` in `config.py`, to `install.py` (hooks or plugin, `status`, `uninstall`), to `doctor.py`, and add tests with `Sandbox`.
 - **A new editor action.** `command()` in `server.py` maps the request to CLI arguments, and field validation is on both the server and the CLI. Add a case to `tests/test_panel.py` (accepted and rejected).
-- **A report change (`data/panel.html`).** One file with JS and CSS, no external resources (CSP `default-src 'none'`). Tabs and windows must not jump when switched. After a change build `aitrack demo`, open it in a browser and check the console. Wrap every visible string in `_()` or keep it as translatable static HTML.
+- **A report change (`data/panel.html`).** One file with JS and CSS, no external resources (CSP `default-src 'none'`). Tabs and windows must not jump when switched. Messages about running work go through `snack()`, saves through `save()`. After a change build `aitrack demo`, open it in a browser and check the console. Wrap every visible string in `_()` or keep it as translatable static HTML.
 
 ## Hooks and environment
 

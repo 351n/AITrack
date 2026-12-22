@@ -57,5 +57,29 @@ class Allocation(unittest.TestCase):
             a.assign(self.db,'missing','t',[(A,1)])
 
 
+    def test_card_for_all_turns_without_one(self):
+        self.db.execute("CREATE TABLE work_tags(scope TEXT PRIMARY KEY,milestone TEXT,work TEXT)")
+        self.event(A)  # turn t has a card already
+        a.assign(self.db,'s','u',[('category:qa',2),('category:docs',1)])
+        self.assertEqual(a.assign_card(self.db,'s',B),1)
+        self.assertEqual(a.get(self.db,'s','t'),[(A,1,'brain')])
+        self.assertEqual(a.get(self.db,'s','u'),[(B,1,'manual')])
+        self.assertEqual(self.db.execute("SELECT * FROM work_tags").fetchall(),[('["s", "u"]',None,'{"docs": 1, "qa": 2}')])
+        self.assertEqual(a.get(self.db,'other','t'),[(a.DEFAULT,1,'default')])
+        with self.assertRaises(ValueError):
+            a.assign_card(self.db,'s',B)  # nothing left
+        with self.assertRaises(ValueError):
+            a.unassign_card(self.db,'s',A)  # automatic, not by hand
+        self.assertEqual(a.unassign_card(self.db,'s',B),1)
+        self.assertEqual(a.get(self.db,'s','t'),[(A,1,'brain')])
+
+    def test_card_for_chosen_turns(self):
+        self.assertEqual(a.assign_card(self.db,'s',A,['u']),1)
+        self.assertEqual(a.get(self.db,'s','t'),[(a.DEFAULT,1,'default')])
+        for turns,uid in ((['nope'],A),(['t'],'task-x')):
+            with self.assertRaises(ValueError):
+                a.assign_card(self.db,'s',uid,turns)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -116,6 +116,16 @@ def sync_catalog(conn, report=False):
     return added, skipped
 
 
+def versions(conn):
+    """Every price version as plain data for the price table in the app."""
+    writes, long_writes = ({(m, s): [a, b] for m, s, a, b in conn.execute(f"SELECT * FROM {table}")}
+                           for table in ("write_rates", "long_write_rates"))
+    return [{"model": r[0], "since": None if r[1].startswith("0001-") else r[1], "source": r[2], "rates": list(r[3:6]),
+             "writes": writes.get(r[:2]), "above": r[6], "long": list(r[7:10]) if r[6] is not None else None,
+             "long_writes": long_writes.get(r[:2])}
+            for r in conn.execute("SELECT * FROM price_versions ORDER BY model,since")]
+
+
 class Book:
     def __init__(self, conn):
         self.providers={}

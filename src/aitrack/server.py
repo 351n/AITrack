@@ -1,8 +1,9 @@
-"""Local editor for the token tracker dashboard.
+"""The AITrack app: the report and its editor in one local server.
 
 Serves dashboard.html on 127.0.0.1 with a per-run token and turns editor requests into
 existing aitrack commands (prices add, tag, assign, turns). Validation and writes stay in
-the CLI. Nothing here reads conversation content.
+the CLI. Nothing here reads conversation content. Only one app runs at a time: a second
+start opens the running one instead (see `app_file`).
 """
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -13,7 +14,9 @@ import re
 import secrets
 import subprocess
 import sys
+import os
 import threading
+import urllib.request
 import webbrowser
 
 from . import paths
@@ -77,7 +80,7 @@ def command(body):
     if action == "prices_missing":
         return ["prices", "missing"], False
     if action == "turns":
-        return ["turns", "--session=" + text(body.get("session"), 160, "session", ID)], False
+        return ["turns", "--session=" + text(body.get("session"), 160, "session", ID), "--json"], False
     if action == "prices_add":
         args = ["prices", "add", text(body.get("model"), 120, "model", MODEL),
                 "--source=" + text(body.get("source"), 500, "source")]
@@ -122,6 +125,15 @@ def command(body):
         if not tasks and not categories:
             raise Invalid(tr("Provide a card or a category"))
         return args + ["--task=" + t for t in tasks] + ["--category=" + c for c in categories], True
+    if action in ("assign_card", "unassign_card"):
+        args = ["assign", "--session=" + text(body.get("session"), 160, "session", ID),
+                "--task=" + text(body.get("task"), 60, "task", TASK)]
+        if action == "unassign_card":
+            return args + ["--clear"], True
+        chosen = body.get("turns") or []
+        if not isinstance(chosen, list) or len(chosen) > 300:
+            raise Invalid(tr("Invalid field: {name}", name="turns"))
+        return args + ["--turn=" + text(t, 160, "turn", ID) for t in chosen] + ["--missing"], True
     raise Invalid(tr("Unknown action"))
 
 
@@ -130,16 +142,6 @@ def run(args):
     proc = subprocess.run([sys.executable, "-X", "utf8", "-m", "aitrack", *args], cwd=paths.data_dir(), capture_output=True,
                           text=True, encoding="utf-8", errors="replace", timeout=300)
     return proc.returncode == 0, proc.stdout.strip(), proc.stderr.strip()
-
-
-def turns(out):
-    result = []
-    for line in out.splitlines():
-        parts = line.split(" ", 4)
-        if len(parts) >= 4:
-            result.append({"at": parts[0], "session": parts[1], "turn": parts[2], "source": parts[3],
-                           "now": parts[4] if len(parts) > 4 else ""})
-    return result
 
 
 def page(token):
@@ -168,8 +170,10 @@ def handler(token, port, stop):
         def do_GET(self):
             url = urlparse(self.path)
             given = parse_qs(url.query).get("t", [""])[0]
-            if not self.trusted() or url.path != "/" or not hmac.compare_digest(given, token):
+            if not self.trusted() or url.path not in ("/", "/ping") or not hmac.compare_digest(given, token):
                 return self.send(403, tr("Access denied"), "text/plain; charset=utf-8")
+            if url.path == "/ping":  # lets a second start find this instance
+                return self.send(200, "aitrack", "text/plain; charset=utf-8")
             self.send(200, page(token), "text/html; charset=utf-8")
 
         def do_POST(self):
@@ -192,7 +196,7 @@ def handler(token, port, stop):
                 if not isinstance(body, dict):
                     raise Invalid(tr("Invalid request"))
                 if body.get("action") == "stop":
-                    self.send(200, json.dumps({"ok": True, "out": tr("Editor closed.")}))
+                    self.send(200, json.dumps({"ok": True, "out": tr("AITrack closed. You can close this tab.")}, ensure_ascii=False))
                     return stop()
                 if body.get("action") == "rebuild":
                     ok, out, err = run(["dashboard"])
@@ -201,7 +205,7 @@ def handler(token, port, stop):
                 ok, out, err = run(args)
                 reply = {"ok": ok, "out": out, "err": err}
                 if ok and body.get("action") == "turns":
-                    reply["turns"] = turns(out)
+                    reply.update(out="", turns=json.loads(out or "[]"))
                 if ok and writes and body.get("defer") is not True:  # batch saves rebuild once at the end
                     built, _, berr = run(["dashboard"])
                     reply["reload"] = built
@@ -219,23 +223,62 @@ def handler(token, port, stop):
     return Handler
 
 
+def app_file() -> Path:
+    """Address of the running app. Holds the per-run token, so it stays in the private data dir."""
+    return paths.data_dir() / "app.json"
+
+
+def running():
+    """URL of an app that is already running and answers with its token, else None."""
+    try:
+        info = json.loads(app_file().read_text(encoding="utf-8"))
+        port, token = int(info["port"]), str(info["token"])
+        url = f"http://127.0.0.1:{port}/"
+        local = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # never route 127.0.0.1 via a proxy
+        with local.open(f"{url}ping?t={token}", timeout=2) as reply:
+            if reply.status == 200 and reply.read() == b"aitrack":
+                return f"{url}?t={token}"
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    ok, out, err = run(["dashboard"])
-    if not ok:
-        print(tr("Could not build the report:"), err)
-        return 1
+    url = running()
+    if url:
+        print(tr("AITrack is already running. Opening it."), flush=True)
+        if "--no-browser" in argv:
+            print(url, flush=True)
+        else:
+            webbrowser.open(url)
+        return 0
+    if "--built" not in argv:  # `dashboard --open` has just built the report
+        ok, out, err = run(["dashboard"])
+        if not ok:
+            print(tr("Could not build the report:"), err)
+            return 1
     token = secrets.token_urlsafe(24)
     server = HTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler)
     port = server.server_address[1]
     server.RequestHandlerClass = handler(token, port, lambda: threading.Thread(target=server.shutdown).start())
     url = f"http://127.0.0.1:{port}/?t={token}"
-    print(tr("The editor is running at a local address (this computer only). Close this window or use the End editing button."), flush=True)
-    if "--no-browser" in argv:
-        print(url, flush=True)
-    else:
-        webbrowser.open(url)
-    server.serve_forever()
-    server.server_close()
+    marker = app_file()
+    marker.write_text(json.dumps({"port": port, "token": token, "pid": os.getpid()}), encoding="utf-8")
+    print(tr("AITrack is running at a local address (this computer only). Close this window or use the Close app button."), flush=True)
+    try:
+        if "--no-browser" in argv:
+            print(url, flush=True)
+        else:
+            webbrowser.open(url)
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+        try:  # leave a newer instance's marker alone
+            if json.loads(marker.read_text(encoding="utf-8")).get("token") == token:
+                marker.unlink()
+        except (OSError, ValueError):
+            pass
     return 0
-

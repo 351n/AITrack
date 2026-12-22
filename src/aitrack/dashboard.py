@@ -2,10 +2,12 @@ from pathlib import Path
 from datetime import datetime
 import json
 from types import SimpleNamespace
-from . import allocations as alloc, brain, claude as tracker_claude, config, opencode as tracker_opencode, paths
+from . import allocations as alloc, brain, claude as tracker_claude, codex as tracker_codex, config, opencode as tracker_opencode, paths
 from . import work
-from . import i18n, labels
+from . import i18n, labels, rates
 import re
+import sqlite3
+import sys
 
 
 def cards():
@@ -71,6 +73,11 @@ def build(db, sync=True):
     db.commit()
     if sync and config.source_enabled('claude'):
         tracker_claude.sync(db)
+    if sync and config.source_enabled('codex'):
+        try:
+            tracker_codex.sync(db)
+        except (OSError,ValueError,sqlite3.Error) as err:  # the report matters more than the recovery
+            print("Codex sync unavailable:",type(err).__name__,file=sys.stderr)
     db.execute("BEGIN")
     rows=work.breakdown(db,SimpleNamespace(start=None,end=None,milestone=None,session=None),True)
     original=work.breakdown(db,SimpleNamespace(start=None,end=None,milestone=None,session=None),True,False)
@@ -82,8 +89,9 @@ def build(db, sync=True):
     data=json.dumps([rows,original],ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
     kw=json.dumps([[p,c] for c,p in config.load()["keywords"].items()],ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
     links=json.dumps(cards(),ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
+    prices=json.dumps(rates.versions(db),ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
     stamp=datetime.now().strftime("%d.%m.%Y · %H:%M" if i18n.lang()=="pl" else "%Y-%m-%d · %H:%M")
-    html=render(template,{"__CARDS__":links,"__DATE__":stamp,"__KW__":kw,"__DATA__":data})
+    html=render(template,{"__CARDS__":links,"__DATE__":stamp,"__KW__":kw,"__PRICES__":prices,"__DATA__":data})
     path=paths.data_dir()/"dashboard.html"
     tmp=path.with_suffix(".tmp")
     tmp.write_text(html,encoding="utf-8")

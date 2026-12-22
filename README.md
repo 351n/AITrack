@@ -37,19 +37,20 @@ Every file is copied as `*.aitrack-backup-<date>` before it is changed. AITrack 
 
 In Codex, open **Settings → Hooks** after installing and approve the new AITrack entries. This step cannot be automated.
 
-Setup also imports your existing Claude Code and OpenCode history from their local files (Codex only records data from the moment the hooks are installed).
+Setup also imports your existing Claude Code and OpenCode history from their local files (for Codex, see `aitrack codex-sync` below).
 
 ## Daily use
 
 ```powershell
-aitrack dashboard --open   # build and open the report
-aitrack edit               # report with the editor: assignment queue, API prices, cards
+aitrack                    # open the app: the report with the editor (queue, API prices, cards)
 aitrack report --days 7    # short text report
 aitrack prices missing     # models without a price
 aitrack prices update      # newer list prices from the package
 ```
 
-In the report you filter by project, category, tool, model, chat and date range, compare periods, switch between tokens and USD, and look at cross tables and cache efficiency. In the editor the **Queue** tab walks you through unclassified items, starting with the ones that matter most, with a suggested split of the work.
+The app is one local page: the report and the editor together, refreshed with **Refresh data**. Running `aitrack` again while it is open brings up the same window instead of a second copy.
+
+In the report you filter by project, category, tool, model, chat and date range, compare periods, switch between tokens and USD, and look at cross tables and cache efficiency. The app has four tabs: **Report**, **Editor**, **Assign cards** and **API prices**. In the editor the **Queue** walks you through unclassified items, starting with the ones that matter most, with a suggested split of the work. **Assign cards** lists chats with turns that have no card and gives one card to a whole chat, several chats or chosen turns. **API prices** compares the rates of all models in one sortable table.
 
 ## Commands
 
@@ -57,13 +58,15 @@ In the report you filter by project, category, tool, model, chat and date range,
 |---|---|
 | `aitrack setup [--yes] [--dry-run] [--only codex,claude] [--vault DIR] [--no-import]` | wizard: configuration, hooks, history import |
 | `aitrack doctor` | installation state, the last record from each tool, models without prices |
-| `aitrack dashboard [--open]` | build the HTML report |
-| `aitrack edit [--no-browser]` | report with the editor on a local server |
+| `aitrack [open] [--no-browser]` | open the app: report and editor on a local server (`edit` is an alias) |
+| `aitrack dashboard [--open]` | build the static HTML report (`--open` opens it in the app) |
 | `aitrack report [--last \| --days N \| --session ID]` | short text report |
 | `aitrack prices list \| missing \| update \| add` | price list |
 | `aitrack tag`, `aitrack assign`, `aitrack track` | assigning work (see below) |
+| `aitrack assign --session ID --task task-UUID --missing \| --clear` | give a card to all card-less turns of a chat, or undo it |
 | `aitrack tasks`, `aitrack turns`, `aitrack breakdown` | text summaries by card, turn and milestone |
 | `aitrack claude-sync [--full]`, `aitrack opencode-sync` | manual data import |
+| `aitrack codex-sync [--from DATE]` | recover Codex calls the hook missed; the date is remembered for later refreshes |
 | `aitrack export FILE \| import FILE [--replace]` | backup and restore |
 | `aitrack demo [--open]` | sample report |
 | `aitrack uninstall [--dry-run]` | remove the hooks |
@@ -72,11 +75,12 @@ The hooks call the hidden commands `hook` (Codex) and `claude-hook` (Claude Code
 
 ## How it works
 
-**Where the numbers come from.** Each model call is one row in a local SQLite database: time, model, tokens (new input, cache read, cache write, output), effort, project directory and the session and turn identifiers. The data comes from three sources:
+**Where the numbers come from.** Each model call is one row in a local SQLite database: time, model, tokens (new input, cache read, cache write, output), effort, project directory and the session and turn identifiers. The data comes from these sources:
 
 | Tool | From | When |
 |---|---|---|
 | Codex | the `PostModelRequest` hook | live, only since the hooks were installed |
+| Codex, gaps | local logs `~/.codex/sessions` and `archived_sessions` | on `aitrack dashboard`, only from the date set with `aitrack codex-sync --from` |
 | Claude Code | local logs `~/.claude/projects/*.jsonl` | after every turn and on `aitrack dashboard`, history included |
 | OpenCode | its `opencode.db` database, opened read-only | the plugin after each request, history included |
 
@@ -125,6 +129,9 @@ opencode = true
 vault = "C:/Users/me/Notes"
 folder = "Brain/Tasks"   # files: "<title> - task-<uuid>.md" with status/parent_id/projects frontmatter
 
+[project_paths]      # Optional fallback for past and new calls without a project. The closest matching directory wins.
+"C:/dev/game" = "MyGame"
+
 [releases]           # optional: project milestones by date
 MyGame = [["2026-01-01", "MyGame Alpha"], ["2026-06-01", "MyGame Beta"]]
 
@@ -145,6 +152,7 @@ The package ships a Standard API price catalogue (USD per million tokens) with a
 | `usage.sqlite3` | all the data (the only file you must not lose) |
 | `config.toml` | your settings |
 | `dashboard.html` | the most recently built report (safe to delete, it is rebuilt) |
+| `app.json` | address of the running app, removed when it closes (safe to delete) |
 | `last-report.txt` | the report of the last Codex task |
 | `backups/` | copies of the database before a schema migration or an import |
 
@@ -154,12 +162,12 @@ Dates in the database are UTC. The report and its date filters use local time, w
 
 Start with `aitrack doctor`.
 
-- **No Codex data.** Approve the hooks in Codex Settings → Hooks (after every change to the entries they need approving again) and make sure `~/.codex/config.toml` has `codex_hooks = true`. Codex only counts data from the moment the hooks were installed.
+- **No Codex data.** Approve the hooks in Codex Settings → Hooks (after every change to the entries they need approving again) and make sure `~/.codex/config.toml` has `codex_hooks = true`. The hook only counts from the moment it works. `aitrack codex-sync --from 2026-01-31` fills the gap from Codex's session logs. Calls younger than 10 minutes and Codex's automatic approval reviews, which the hook does not see either, are left out.
 - **Data is counted twice.** You still have old hooks from another tracker. `doctor` warns about old `tracker.py` entries. Remove them by hand.
 - **Two different databases.** Do not point the data directory into `%LOCALAPPDATA%`. Apps packaged as MSIX (for example the desktop Claude app) see their own copy there. The default `~/.aitrack` is safe. Check that different windows do not have different `AITRACK_HOME` values.
 - **A model without a price.** `aitrack prices missing`, then `aitrack prices add` or the API prices tab in the editor. A missing price means no valuation, not a cost of zero.
 - **Python or the environment changed.** The hooks store the full path to the interpreter. After reinstalling Python or the tool, run `aitrack setup` again and the entries are refreshed without duplicates.
-- **The editor does not open.** `aitrack edit --no-browser` prints the address. It works only on this computer and only with the token from that address.
+- **The app does not open.** `aitrack --no-browser` prints the address. It works only on this computer and only with the token from that address.
 
 ## Limitations
 

@@ -57,7 +57,7 @@ def cmd_setup(args) -> int:
             if found["opencode"] and "opencode" in chosen and _ask(tr("Import existing OpenCode history?"), True, args.yes):
                 added, skipped = opencode.sync(conn)
                 print(tr("  OpenCode: added {added}, skipped incomplete {skipped}", added=added, skipped=skipped))
-    print(tr("\nDone. Check the state with: aitrack doctor. Report: aitrack dashboard --open. Editor: aitrack edit."))
+    print(tr("\nDone. Check the state with: aitrack doctor. Open the app (report and editor): aitrack."))
     return 0
 
 
@@ -107,7 +107,7 @@ def build_parser():
     p.add_argument("--yes", action="store_true")
     p.add_argument("--dry-run", action="store_true")
     sub.add_parser("doctor", help=tr("Check the installation"))
-    sub.add_parser("edit", help=tr("Report with editor (local server)")).add_argument("--no-browser", action="store_true")
+    sub.add_parser("open", aliases=["edit"], help=tr("Open the app: report and editor (also: aitrack with no command)")).add_argument("--no-browser", action="store_true")
     sub.add_parser("demo", help=tr("Sample data and report")).add_argument("--open", action="store_true")
     sub.add_parser("export", help=tr("Back up data to a zip file")).add_argument("path")
     p = sub.add_parser("import", help=tr("Restore data from a zip file"))
@@ -117,6 +117,8 @@ def build_parser():
     sub.add_parser("claude-hook", help=tr("Claude Code hook (JSON on stdin)"))
     sub.add_parser("opencode-sync", help=tr("Import new OpenCode data"))
     sub.add_parser("claude-sync", help=tr("Import Claude Code data")).add_argument("--full", action="store_true")
+    sub.add_parser("codex-sync", help=tr("Import Codex calls the hook missed from its session logs")).add_argument(
+        "--from", dest="start", metavar="ISO", help=tr("Import calls from this date on and remember it for later refreshes"))
     p = sub.add_parser("report", help=tr("Short text report"))
     p.add_argument("--last", action="store_true")
     p.add_argument("--days", type=int, default=7)
@@ -133,11 +135,11 @@ def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
         sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-    if argv[:1] == ["edit"]:
+    if not argv or argv == ["--no-browser"] or argv[0] in ("open", "edit"):  # one app: the report with its editor
         from . import server
-        return server.main(argv[1:])
+        return server.main(argv if argv[:1] == ["--no-browser"] else argv[1:])
     parser = build_parser()
-    if argv[:1] and argv[0] not in QUIET and argv[0] not in ("setup", "uninstall", "doctor", "edit", "demo", "export", "import", "report", "-h", "--help", "--version"):
+    if argv[:1] and argv[0] not in QUIET and argv[0] not in ("setup", "uninstall", "doctor", "open", "edit", "demo", "export", "import", "report", "-h", "--help", "--version"):
         from . import allocations as alloc, rates, work
         sub = next(a for a in parser._actions if isinstance(a, argparse._SubParsersAction))
         work.parser(sub)
@@ -173,6 +175,25 @@ def main(argv=None) -> int:
             parser.error(str(exc))
         return 0
 
+    if args.command == "codex-sync":
+        from . import codex
+        if not _enabled("codex"):
+            print(tr("{tool}: disabled in config.toml", tool="codex"))
+            return 0
+        try:
+            with closing(db.connect()) as conn:
+                if args.start:
+                    codex.set_boundary(conn, args.start)
+                since = codex.boundary(conn)
+                if since is None:
+                    parser.error(tr("Set the first day to import, for example: aitrack codex-sync --from 2026-01-31"))
+                added, skipped = codex.sync(conn)
+                print(tr("Codex logs since {since} | added {added} | skipped incomplete entries {skipped}",
+                         since=since.isoformat(timespec="minutes"), added=added, skipped=skipped))
+        except (OSError, ValueError, sqlite3.Error) as err:
+            parser.error(str(err))
+        return 0
+
     if args.command in SYNC_FIRST and not getattr(args, "last", False) and _enabled("opencode"):
         from . import opencode
         try:
@@ -200,7 +221,8 @@ def main(argv=None) -> int:
             with closing(db.connect()) as conn, conn:
                 work.run(conn, args)
             if args.command == "dashboard" and args.open:
-                webbrowser.open((paths.data_dir() / "dashboard.html").as_uri())
+                from . import server
+                return server.main(["--built"])
     except (ValueError, sqlite3.Error, RuntimeError) as exc:
         parser.error(str(exc))
     return 0

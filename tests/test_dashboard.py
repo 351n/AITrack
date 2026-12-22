@@ -1,3 +1,4 @@
+from helpers import Sandbox
 from unittest import TestCase
 from unittest.mock import patch
 from datetime import datetime,timezone
@@ -6,8 +7,9 @@ from aitrack import work as w
 from aitrack import allocations as alloc
 
 
-class Allocation(TestCase):
+class Allocation(Sandbox,TestCase):
     def setUp(self):
+        super().setUp()
         self.db=sqlite3.connect(":memory:")
         self.addCleanup(self.db.close)
         self.db.execute("""CREATE TABLE requests(id INTEGER PRIMARY KEY,session_id,turn_id,at,
@@ -26,13 +28,28 @@ class Allocation(TestCase):
     def mark(self,options):
         w.run(self.db,self.p.parse_args(("track --session abc "+options).split()))
 
-    def rows(self):
+    def rows(self,roots=None):
         def parents(projects):
             projects[self.a]=["Gra","Silnik"]
             return {self.a:self.b}
-        phases={"releases":{"Gra":[["0001-01-01","Gra Alpha"]]}}
+        phases={"project_paths":roots or {},"releases":{"Gra":[["0001-01-01","Gra Alpha"]]}}
         with patch.object(w,"parents",side_effect=parents),patch.object(alloc,"task_names",return_value={}),patch.object(w.config,"load",return_value=phases):
             return w.breakdown(self.db,self.p.parse_args(["breakdown"]),True)
+
+    def test_project_paths(self):
+        roots={"D:/dev":"Tools","D:/dev/game/":"Gra"}
+        self.db.execute("ALTER TABLE requests ADD COLUMN cwd")
+        self.db.execute("UPDATE requests SET cwd=?", (r"d:\Dev\Game\src",))
+        row,=self.rows(roots)
+        self.assertEqual((row["project"],row["milestone"],row["total"]),(("Gra",),"Gra Alpha",21))
+        self.db.execute("UPDATE requests SET cwd='D:/dev/game2'")
+        self.assertEqual(self.rows(roots)[0]["project"],("Tools",))
+        self.mark("--task "+self.a+" --work code")
+        self.assertEqual(self.rows(roots)[0]["project"],("Gra","Silnik"))
+        self.mark("--task "+self.a+" --work code --project Explicit")
+        self.assertEqual(self.rows(roots)[0]["project"],("Explicit",))
+        self.assertIsNone(w.directory_project("/src/Game", {"/src/game":"Gra"}))
+        self.assertEqual(w.directory_project("/src/game/ui", {"/src/game":"Gra"}),"Gra")
 
     def test_two_tasks(self):
         self.mark("--task "+self.a+" --work 3d")
@@ -50,6 +67,19 @@ class Allocation(TestCase):
         self.mark("--work animacje --project Silnik --milestone Alpha")
         r,=self.rows()
         self.assertEqual((r["project"],r["work"],r["milestone"]),(("Silnik",),"animacje","Alpha"))
+
+    def test_card_by_hand_keeps_category_and_project(self):
+        self.mark("--work animacje --project Silnik")
+        alloc.assign_card(self.db,"abc",self.b)
+        r,=self.rows()
+        self.assertEqual((r["task"],r["work"],r["project"],r["total"]),(self.b,"animacje",("Silnik",),21))
+
+    def test_card_by_hand_keeps_history_estimate(self):
+        self.db.execute("CREATE TABLE history_estimates(session,turn,label,project,work,method)")
+        self.db.execute("INSERT INTO history_estimates VALUES('abc','t',?,'Silnik','{\"testy\": 1}','context')",(alloc.DEFAULT,))
+        alloc.assign_card(self.db,"abc",self.b)
+        r,=self.rows()
+        self.assertEqual((r["task"],r["work"],r["project"]),(self.b,"testy",("Silnik",)))
 
     def test_manual(self):
         alloc.assign(self.db,"abc","t",[(self.a,1)])

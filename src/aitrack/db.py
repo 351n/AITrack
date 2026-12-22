@@ -5,9 +5,9 @@ import json
 import sqlite3
 from datetime import datetime, timezone
 
-from . import allocations as alloc, claude, paths, rates, work
+from . import allocations as alloc, claude, codex, paths, rates, work
 
-LATEST = 1
+LATEST = 2
 
 
 def utc_now() -> str:
@@ -43,7 +43,12 @@ def _baseline(conn: sqlite3.Connection) -> None:
     claude.setup(conn)
 
 
-MIGRATIONS = {1: _baseline}  # version -> function that upgrades from version-1
+def _v2(conn: sqlite3.Connection) -> None:
+    """Schema 2: bookkeeping for calls recovered from Codex session logs."""
+    codex.setup(conn)
+
+
+MIGRATIONS = {1: _baseline, 2: _v2}  # version -> function that upgrades from version-1
 
 
 def version(conn: sqlite3.Connection) -> int:
